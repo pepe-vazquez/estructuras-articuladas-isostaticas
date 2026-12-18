@@ -4,7 +4,7 @@
 
 Aplicación web interactiva para definir estruturas articuladas planas isostáticas e estudar a súa resolución paso a paso: reaccións, método dos nós e método das seccións. Preparouse como ferramenta de aprendizaxe para o estudantado da materia **Fundamentos Físicos para a Arquitectura 1** da Escola Técnica Superior de Arquitectura da Coruña (Universidade da Coruña).
 
-**Abrir a aplicación:** https://pepe-vazquez.github.io/estructuras-articuladas-planas/?lang=gl
+**Abrir a aplicación:** https://pepe-vazquez.github.io/estructuras-articuladas-isostaticas/?lang=gl
 
 É unha web estática: non precisa instalación nin conexión a ningún servidor propio. Funciona en calquera navegador actual, en ordenador, tableta ou móbil, e tamén abrindo `index.html` directamente desde o disco.
 
@@ -49,7 +49,7 @@ Unidades: m e kN. Os resultados deben revisarse coa documentación da materia di
 ## Idiomas
 
 - A primeira vez, a aplicación ábrese no idioma do navegador: castelán, galego ou inglés. Con outros idiomas, ábrese en inglés. Despois lembra o idioma escollido.
-- Pódese ligar directamente a un idioma engadindo `?lang=es`, `?lang=gl` ou `?lang=en` ao enderezo. Por exemplo: https://pepe-vazquez.github.io/estructuras-articuladas-planas/?lang=gl
+- Pódese ligar directamente a un idioma engadindo `?lang=es`, `?lang=gl` ou `?lang=en` ao enderezo. Por exemplo: https://pepe-vazquez.github.io/estructuras-articuladas-isostaticas/?lang=gl
 - Os números escríbense co formato de cada idioma: coma decimal en castelán e galego, punto decimal en inglés.
 - Cambiar de idioma non perde o traballo en curso.
 - Os ficheiros exportados en calquera idioma ábrense coa aplicación en calquera outro.

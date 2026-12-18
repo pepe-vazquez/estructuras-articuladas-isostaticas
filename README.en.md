@@ -4,7 +4,7 @@
 
 An interactive web app for defining statically determinate plane pin-jointed structures (trusses) and studying their solution step by step: reactions, method of joints and method of sections. It was prepared as a learning tool for students of the course **Fundamentos Físicos para la Arquitectura 1** (Physical Foundations of Architecture 1) at the School of Architecture of A Coruña (Universidade da Coruña).
 
-**Open the app:** https://pepe-vazquez.github.io/estructuras-articuladas-planas/?lang=en
+**Open the app:** https://pepe-vazquez.github.io/estructuras-articuladas-isostaticas/?lang=en
 
 It is a static website: it needs no installation and no server of its own. It works in any current browser on a computer, tablet or phone, and also by opening `index.html` straight from disk.
 
@@ -49,7 +49,7 @@ Units: m and kN. Results should be checked against the course material on the vi
 ## Languages
 
 - The first time, the app opens in the browser’s language: Spanish, Galician or English. With any other language, it opens in English. After that it remembers the chosen language.
-- You can link straight to a language by adding `?lang=es`, `?lang=gl` or `?lang=en` to the address. For example: https://pepe-vazquez.github.io/estructuras-articuladas-planas/?lang=en
+- You can link straight to a language by adding `?lang=es`, `?lang=gl` or `?lang=en` to the address. For example: https://pepe-vazquez.github.io/estructuras-articuladas-isostaticas/?lang=en
 - Numbers use each language’s format: decimal comma in Spanish and Galician, decimal point in English.
 - Switching language keeps the work in progress.
 - Files exported in any language open in the app in any other.
