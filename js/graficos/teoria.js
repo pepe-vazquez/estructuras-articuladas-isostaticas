@@ -10,6 +10,7 @@
    ===================================================================== */
 (function (raiz) {
   'use strict';
+  const _t = (s, ...a) => (raiz.EA && raiz.EA.I18n ? raiz.EA.I18n.t(s, ...a) : (a.length ? String(s).replace(/\{(\d+)\}/g, (m, i) => (a[i] != null ? a[i] : m)) : s));
 
   const S = raiz.EA && raiz.EA.Svg ? raiz.EA.Svg : require('./svg.js');
   const r2 = S.r2;
@@ -73,8 +74,8 @@
     g += fl(P[0] - 7 * u[0], P[1] - 7 * u[1], P[0] - 44 * u[0], P[1] - 44 * u[1], 'sc-tra');
     g += tx(Q[0] + 44 * u[0] - 6, Q[1] + 44 * u[1] - 4, 'N', 'sc-trat', 'end');
     g += tx(P[0] - 44 * u[0] + 7, P[1] - 44 * u[1] + 2, 'N', 'sc-trat');
-    g += tx(120, 172, 'cercha', 'tm', 'middle') + tx(330, 172, 'barra aislada', 'tm', 'middle');
-    return svg(440, 180, 'Cercha triangular con una barra destacada y, al lado, esa barra aislada con dos fuerzas N iguales y opuestas en la dirección de su eje.', g);
+    g += tx(120, 172, _t('cercha'), 'tm', 'middle') + tx(330, 172, _t('barra aislada'), 'tm', 'middle');
+    return svg(440, 180, _t('Cercha triangular con una barra destacada y, al lado, esa barra aislada con dos fuerzas N iguales y opuestas en la dirección de su eje.'), g);
   }
 
   // 2. Barra aislada y nudo aislado, en tracción y en compresión.
@@ -82,21 +83,21 @@
     let g = '';
     const fila = (y, tra) => {
       const cls = tra ? 'sc-tra' : 'sc-com', ct = tra ? 'sc-trat' : 'sc-comt';
-      let o = tx(10, y - 30, tra ? 'Tracción (N > 0)' : 'Compresión (N < 0)', ct);
+      let o = tx(10, y - 30, tra ? _t('Tracción (N > 0)') : _t('Compresión (N < 0)'), ct);
       o += ln(70, y, 210, y, 'tb') + nd(70, y) + nd(210, y);
       if (tra) o += fl(64, y, 26, y, cls) + fl(216, y, 254, y, cls);
       else o += fl(22, y, 63, y, cls) + fl(258, y, 217, y, cls);
       o += tx(tra ? 30 : 40, y - 8, 'N', ct, 'middle') + tx(tra ? 250 : 240, y - 8, 'N', ct, 'middle');
-      o += tx(140, y + 26, 'sobre la barra', 'tm', 'middle');
+      o += tx(140, y + 26, _t('sobre la barra'), 'tm', 'middle');
       // nudo del extremo derecho, aislado, con el trozo de barra que llega a él
       o += ln(300, y, 364, y, 'tstub') + nd(370, y, 6);
       if (tra) o += fl(362, y, 318, y, cls); else o += fl(318, y, 363, y, cls);
       o += tx(340, y - 8, 'N', ct, 'middle');
-      o += tx(355, y + 26, 'sobre el nudo', 'tm', 'middle');
+      o += tx(355, y + 26, _t('sobre el nudo'), 'tm', 'middle');
       return o;
     };
     g += fila(58, true) + ln(10, 104, 430, 104, 'tsep') + fila(160, false);
-    return svg(440, 196, 'Barra aislada y nudo de su extremo derecho aislado. En tracción las fuerzas sobre la barra van hacia fuera y la barra tira del nudo; en compresión van hacia dentro y la barra empuja el nudo.', g);
+    return svg(440, 196, _t('Barra aislada y nudo de su extremo derecho aislado. En tracción las fuerzas sobre la barra van hacia fuera y la barra tira del nudo; en compresión van hacia dentro y la barra empuja el nudo.'), g);
   }
 
   // 3. Cuatro casos de estabilidad.
@@ -128,10 +129,10 @@
       g += fl(72, 104, 128, 104, 'tw');
     }
     const aria = {
-      iso: 'Cuadrado ABCD con una diagonal, apoyo fijo en A y apoyo móvil en B: isostática.',
-      hiper: 'Cuadrado ABCD con las dos diagonales y un nudo E en el cruce, apoyo fijo en A y móvil en B: hiperestática.',
-      meca: 'Cuadrado ABCD sin diagonales, apoyo fijo en A y móvil en B; a trazos, la forma desplazada del mecanismo.',
-      inestable: 'Triángulo con tres apoyos móviles de reacción vertical; una flecha horizontal indica que puede desplazarse.'
+      iso: _t('Cuadrado ABCD con una diagonal, apoyo fijo en A y apoyo móvil en B: isostática.'),
+      hiper: _t('Cuadrado ABCD con las dos diagonales y un nudo E en el cruce, apoyo fijo en A y móvil en B: hiperestática.'),
+      meca: _t('Cuadrado ABCD sin diagonales, apoyo fijo en A y móvil en B; a trazos, la forma desplazada del mecanismo.'),
+      inestable: _t('Triángulo con tres apoyos móviles de reacción vertical; una flecha horizontal indica que puede desplazarse.')
     }[caso];
     return svg(200, 160, aria, g, 'th-mini');
   }
@@ -139,7 +140,7 @@
   // 4a. Apoyos y las reacciones que los sustituyen.
   function fig4a() {
     let g = '';
-    const cols = [[73, 'Fijo', 90, 'fijo'], [220, 'Móvil', 90, 'movil'], [367, 'Móvil inclinado', 60, 'movil']];
+    const cols = [[73, _t('Fijo'), 90, 'fijo'], [220, _t('Móvil'), 90, 'movil'], [367, _t('Móvil inclinado'), 60, 'movil']];
     cols.forEach(([cx, tit, alfa, tipo]) => {
       g += tx(cx, 16, tit, 'tt', 'middle');
       const y1 = 44, y2 = 140;
@@ -157,12 +158,12 @@
       }
     });
     g += ln(10, 92, 430, 92, 'tsep');
-    return svg(440, 196, 'Arriba, apoyo fijo, apoyo móvil y apoyo móvil sobre un plano inclinado. Abajo, las reacciones que los sustituyen: Rx y Ry en el fijo, Ry en el móvil y una reacción R perpendicular al plano en el inclinado.', g);
+    return svg(440, 196, _t('Arriba, apoyo fijo, apoyo móvil y apoyo móvil sobre un plano inclinado. Abajo, las reacciones que los sustituyen: Rx y Ry en el fijo, Ry en el móvil y una reacción R perpendicular al plano en el inclinado.'), g);
   }
 
   // 4b. Tres cuerpos unidos por dos articulaciones interiores: conjunto y partes aisladas.
   function fig4b() {
-    let g = tx(10, 18, 'Conjunto', 'tt');
+    let g = tx(10, 18, _t('Conjunto'), 'tt');
     // conjunto (escala 20)
     const P = (x, y, ox) => [ox + 20 * x, 100 - 20 * y];
     const a = P(0, 0, 150), b = P(2, 0, 150), c = P(2, 2, 150), m = P(4, 3.2, 150), d = P(6, 2, 150), dg = P(6, 0, 150), e = P(8, 0, 150);
@@ -173,7 +174,7 @@
     g += fl(m[0], 4, m[0], m[1] - 6, 'cr-l') + tx(m[0] + 8, 16, 'F', 'cr-lt');
     g += tx(a[0] - 8, a[1] - 4, 'A', 'cr-nt', 'end') + tx(b[0] + 8, b[1] - 4, 'B', 'cr-nt') + tx(c[0] - 9, c[1] - 6, 'C', 'cr-nt', 'end') +
       tx(d[0] + 9, d[1] - 6, 'D', 'cr-nt') + tx(e[0] + 8, e[1] - 4, 'E', 'cr-nt');
-    g += ln(10, 134, 470, 134, 'tsep') + tx(10, 156, 'Partes aisladas', 'tt');
+    g += ln(10, 134, 470, 134, 'tsep') + tx(10, 156, _t('Partes aisladas'), 'tt');
     // partes aisladas (escala 30), separadas 76 px en cada articulación
     const Q = (x, y, ox) => [ox + 30 * x, 300 - 30 * y];
     const A = Q(0, 0, 52), B = Q(2, 0, 52), C1 = Q(2, 2, 52);
@@ -200,7 +201,7 @@
     g += fl(B[0], B[1] + 32, B[0], B[1] + 5, 'cr-r') + tx(B[0] + 7, B[1] + 30, 'B_y', 'cr-rt');
     g += fl(E[0] + 5, E[1], E[0] + 30, E[1], 'cr-r') + tx(E[0] + 18, E[1] - 8, 'E_x', 'cr-rt', 'middle');
     g += fl(E[0], E[1] + 32, E[0], E[1] + 5, 'cr-r') + tx(E[0] - 7, E[1] + 30, 'E_y', 'cr-rt', 'end');
-    return svg(480, 340, 'Arriba, tres cuerpos unidos por las articulaciones interiores C y D, con apoyo fijo en A, móvil en B, fijo en E y una carga F en el cuerpo central. Abajo, los tres cuerpos separados: en C y en D las fuerzas de enlace aparecen por parejas iguales y opuestas, y en A, B y E se dibujan las reacciones exteriores.', g, 'th-wide');
+    return svg(480, 340, _t('Arriba, tres cuerpos unidos por las articulaciones interiores C y D, con apoyo fijo en A, móvil en B, fijo en E y una carga F en el cuerpo central. Abajo, los tres cuerpos separados: en C y en D las fuerzas de enlace aparecen por parejas iguales y opuestas, y en A, B y E se dibujan las reacciones exteriores.'), g, 'th-wide');
   }
 
   // 5. Nudo con una carga y dos barras inclinadas, y su polígono de fuerzas.
@@ -214,8 +215,8 @@
     g += fl(J[0] + 58 * k2[0], J[1] + 58 * k2[1], J[0] + 9 * k2[0], J[1] + 9 * k2[1], 'sc-com');
     g += fl(J[0], 12, J[0], J[1] - 8, 'cr-l') + tx(J[0] + 8, 26, 'F = 10 kN', 'cr-lt');
     g += tx(12, 72, 'N_1 = ' + n1 + ' kN', 'sc-comt') + tx(J[0] + 36, J[1] + 36, 'N_2 = ' + n2 + ' kN', 'sc-comt');
-    g += tx(36, 146, 'barra 1', 'tm', 'middle');
-    g += tx(J[0] + 12, 176, 'barra 2', 'tm');
+    g += tx(36, 146, _t('barra 1'), 'tm', 'middle');
+    g += tx(J[0] + 12, 176, _t('barra 2'), 'tm');
     // polígono a escala (12 px por kN), vectores uno a continuación de otro
     const e = 12, P0 = [300, 26];
     const P1 = [P0[0] + e * NUDO.F.x, P0[1] - e * NUDO.F.y];
@@ -225,8 +226,8 @@
     g += tx(P0[0] - 8, (P0[1] + P1[1]) / 2 + 4, 'F', 'cr-lt', 'end');
     g += tx((P1[0] + P2[0]) / 2 + 6, (P1[1] + P2[1]) / 2 + 18, 'N_1', 'sc-comt');
     g += tx((P2[0] + P3[0]) / 2 + 12, (P2[1] + P3[1]) / 2, 'N_2', 'sc-comt');
-    g += tx(110, 200, 'nudo aislado', 'tm', 'middle') + tx(320, 200, 'polígono de fuerzas', 'tm', 'middle');
-    return svg(440, 208, `Nudo con una carga F de 10 kN hacia abajo y dos barras inclinadas comprimidas que lo empujan: N1 = ${n1} kN y N2 = ${n2} kN. Al lado, el polígono de fuerzas F, N1, N2 dibujado a escala, que cierra.`, g);
+    g += tx(110, 200, _t('nudo aislado'), 'tm', 'middle') + tx(320, 200, _t('polígono de fuerzas'), 'tm', 'middle');
+    return svg(440, 208, _t('Nudo con una carga F de 10 kN hacia abajo y dos barras inclinadas comprimidas que lo empujan: N1 = {0} kN y N2 = {1} kN. Al lado, el polígono de fuerzas F, N1, N2 dibujado a escala, que cierra.', n1, n2), g);
   }
 
   // 6. Barras de esfuerzo nulo.
@@ -244,9 +245,9 @@
       g += fl(96, 40, 142, 40, 'cr-l') + tx(122, 30, 'F', 'cr-lt', 'middle') + tx(98, 92, 'N = 0', 'tnt');
     }
     const aria = {
-      1: 'Nudo con dos barras no alineadas y sin fuerza exterior: las dos tienen N = 0.',
-      2: 'Nudo con tres barras, dos alineadas, sin fuerza exterior: la tercera tiene N = 0 y N1 = N2.',
-      3: 'Nudo con dos barras no alineadas y una fuerza exterior F alineada con la barra horizontal: la barra vertical tiene N = 0.'
+      1: _t('Nudo con dos barras no alineadas y sin fuerza exterior: las dos tienen N = 0.'),
+      2: _t('Nudo con tres barras, dos alineadas, sin fuerza exterior: la tercera tiene N = 0 y N1 = N2.'),
+      3: _t('Nudo con dos barras no alineadas y una fuerza exterior F alineada con la barra horizontal: la barra vertical tiene N = 0.')
     }[caso];
     return svg(150, 130, aria, g, 'th-mini');
   }
@@ -274,8 +275,8 @@
     g += fl(b0[0] - 30, b0[1] + 40, b0[0] - 30, b0[1] + 6, 'cr-r') + tx(b0[0] - 38, b0[1] + 36, 'R_A', 'cr-rt', 'end');
     g += `<g class="tO"><circle cx="${O[0]}" cy="${O[1]}" r="4.5"/><path d="M${O[0] - 7} ${O[1]}h14M${O[0]} ${O[1] - 7}v14"/></g>`;
     g += tx(O[0], O[1] + 22, 'O', 'tOt', 'middle');
-    g += tx(ts[0] + 4, 48, 'corte', 'tct');
-    return svg(460, 216, 'Parte izquierda de una cercha cortada por tres barras. Las fuerzas Ns, Nd y Ni de las barras cortadas salen del sólido libre. Las prolongaciones de los dos cordones, a trazos, se cortan en O, fuera de la cercha: O no es un nudo.', g);
+    g += tx(ts[0] + 4, 48, _t('corte'), 'tct');
+    return svg(460, 216, _t('Parte izquierda de una cercha cortada por tres barras. Las fuerzas Ns, Nd y Ni de las barras cortadas salen del sólido libre. Las prolongaciones de los dos cordones, a trazos, se cortan en O, fuera de la cercha: O no es un nudo.'), g);
   }
 
   // 8. Influencia del canto: dos cerchas de igual luz y la viga equivalente.
@@ -301,18 +302,18 @@
       return o;
     };
     g += cercha(36, 30, 'h') + cercha(290, 60, '2h');
-    g += tx(132, 142, 'canto h', 'tm', 'middle') + tx(386, 142, 'canto 2h', 'tm', 'middle');
+    g += tx(132, 142, _t('canto h'), 'tm', 'middle') + tx(386, 142, _t('canto 2h'), 'tm', 'middle');
     g += ln(10, 154, 500, 154, 'tsep');
     // viga equivalente y su ley de momentos (Mf > 0 por la cara traccionada, abajo)
     const x0 = 146, yv = 204, xs = [0, 48, 96, 144, 192].map((x) => x0 + x);
-    g += tx(10, 176, 'Viga equivalente', 'tt') + tx(10, 194, '(misma luz, apoyos y cargas)', 'tm');
+    g += tx(10, 176, _t('Viga equivalente'), 'tt') + tx(10, 194, _t('(misma luz, apoyos y cargas)'), 'tm');
     const Mx = [0, 3, 4, 3, 0], k = 9;
     g += `<path d="M${xs.map((x, i) => `${x} ${yv + k * Mx[i]}`).join('L')}Z" class="tmd"/>`;
     g += ln(xs[0], yv, xs[4], yv, 'tb tviga') + S.apoyoFijo(xs[0], yv, 90, 0.5) + S.apoyoMovil(xs[4], yv, 90, 0.5);
     [1, 2, 3].forEach((i) => { g += fl(xs[i], yv - 24, xs[i], yv - 4, 'cr-l'); });
     g += tx(xs[2] + 8, yv + k * 4 + 14, 'M', 'tmt');
-    g += tx(xs[4] + 32, yv + 6, 'M y V de la viga', 'tm');
-    return svg(510, 260, 'Dos cerchas de cordones paralelos con la misma luz, modulación, apoyos y cargas: la de la izquierda con canto h y la de la derecha con canto 2h; en cada una se señala el ángulo θ de una diagonal con la horizontal. Debajo, la viga equivalente con su ley de momentos M.', g, 'th-wide');
+    g += tx(xs[4] + 32, yv + 6, _t('M y V de la viga'), 'tm');
+    return svg(510, 260, _t('Dos cerchas de cordones paralelos con la misma luz, modulación, apoyos y cargas: la de la izquierda con canto h y la de la derecha con canto 2h; en cada una se señala el ángulo θ de una diagonal con la horizontal. Debajo, la viga equivalente con su ley de momentos M.'), g, 'th-wide');
   }
 
   /* ---------- textos ---------- */
@@ -323,75 +324,75 @@
 
   function bloques() {
     const b = [];
-    b.push(`<h3>1. Hipótesis de cálculo.</h3>
-<p>Una cercha plana ideal está formada por barras rectas unidas en sus extremos mediante articulaciones sin rozamiento. Los ejes de las barras que llegan a un nudo concurren en él.</p>
-<p>Las cargas se aplican exclusivamente en los nudos. Se desprecia el peso propio de las barras o se representa mediante cargas nodales equivalentes. Las deformaciones se consideran suficientemente pequeñas para estudiar el equilibrio sobre la geometría inicial.</p>
-<p>Cada barra recibe en sus extremos dos fuerzas iguales, opuestas y dirigidas según su eje. Por tanto, solo transmite <b>esfuerzo axil</b>. El esfuerzo cortante y el momento flector en la barra son nulos.</p>
+    b.push(`<h3>${_t('1. Hipótesis de cálculo.')}</h3>
+<p>${_t('Una cercha plana ideal está formada por barras rectas unidas en sus extremos mediante articulaciones sin rozamiento. Los ejes de las barras que llegan a un nudo concurren en él.')}</p>
+<p>${_t('Las cargas se aplican exclusivamente en los nudos. Se desprecia el peso propio de las barras o se representa mediante cargas nodales equivalentes. Las deformaciones se consideran suficientemente pequeñas para estudiar el equilibrio sobre la geometría inicial.')}</p>
+<p>${_t('Cada barra recibe en sus extremos dos fuerzas iguales, opuestas y dirigidas según su eje. Por tanto, solo transmite <b>esfuerzo axil</b>. El esfuerzo cortante y el momento flector en la barra son nulos.')}</p>
 ${fig(fig1())}`);
-    b.push(`<h3>2. Tracción y compresión.</h3>
-<table class="tht"><thead><tr><th>Esfuerzo axil</th><th>Signo</th><th>Efecto sobre la barra</th></tr></thead><tbody>
-<tr><td class="est-t est-traccion">Tracción</td><td class="num">N &gt; 0</td><td>Tiende a alargarse.</td></tr>
-<tr><td class="est-t est-compresion">Compresión</td><td class="num">N &lt; 0</td><td>Tiende a acortarse.</td></tr>
-<tr><td class="est-t est-nulo">Nulo</td><td class="num">N = 0</td><td>No transmite fuerza en ese estado de cargas.</td></tr>
+    b.push(`<h3>${_t('2. Tracción y compresión.')}</h3>
+<table class="tht"><thead><tr><th>${_t('Esfuerzo axil')}</th><th>${_t('Signo')}</th><th>${_t('Efecto sobre la barra')}</th></tr></thead><tbody>
+<tr><td class="est-t est-traccion">${_t('Tracción')}</td><td class="num">N &gt; 0</td><td>${_t('Tiende a alargarse.')}</td></tr>
+<tr><td class="est-t est-compresion">${_t('Compresión')}</td><td class="num">N &lt; 0</td><td>${_t('Tiende a acortarse.')}</td></tr>
+<tr><td class="est-t est-nulo">${_t('Nulo')}</td><td class="num">N = 0</td><td>${_t('No transmite fuerza en ese estado de cargas.')}</td></tr>
 </tbody></table>
-<p>Por acción y reacción, la fuerza que la barra ejerce sobre el nudo tiene sentido contrario a la que el nudo ejerce sobre la barra. Una barra traccionada tira del nudo y una comprimida lo empuja.</p>
+<p>${_t('Por acción y reacción, la fuerza que la barra ejerce sobre el nudo tiene sentido contrario a la que el nudo ejerce sobre la barra. Una barra traccionada tira del nudo y una comprimida lo empuja.')}</p>
 ${fig(fig2())}`);
     const cap = {
-      iso: '<b>Isostática</b>', hiper: '<b>Hiperestática</b>', meca: '<b>Mecanismo</b>', inestable: '<b>Igualdad sin estabilidad</b>'
+      iso: `<b>${_t('Isostática')}</b>`, hiper: `<b>${_t('Hiperestática')}</b>`, meca: `<b>${_t('Mecanismo')}</b>`, inestable: `<b>${_t('Igualdad sin estabilidad')}</b>`
     };
     const cuenta = (c) => `<span class="num">${c.b} + ${c.r} ${signo(c)} 2 × ${c.n}</span>`;
-    b.push(`<h3>3. Estabilidad e isostatismo.</h3>
-<p>Cada nudo aporta dos ecuaciones de equilibrio. Si hay b barras, r componentes desconocidas de las reacciones y n nudos, la condición necesaria de isostatismo es</p>
+    b.push(`<h3>${_t('3. Estabilidad e isostatismo.')}</h3>
+<p>${_t('Cada nudo aporta dos ecuaciones de equilibrio. Si hay b barras, r componentes desconocidas de las reacciones y n nudos, la condición necesaria de isostatismo es')}</p>
 <div class="f">b + r = 2n</div>
-<p>La igualdad por sí sola no garantiza la estabilidad. También importa la disposición de las barras y de los apoyos. Una estructura puede tener un mecanismo en una zona y barras redundantes en otra.</p>
-<div class="th4">${CASOS.map((c) => fig(fig3(c.id), `${cap[c.id]}<br>${cuenta(c)}${c.id === 'inestable' ? '<br>pero puede desplazarse en horizontal' : ''}`)).join('')}</div>`);
-    b.push(`<h3>4. Reacciones y estructuras compuestas.</h3>
-<p>Para determinar las reacciones, aísla la estructura y sustituye los apoyos por las fuerzas que ejercen sobre ella. Un apoyo articulado fijo aporta dos componentes de reacción. Un apoyo móvil ideal aporta una reacción perpendicular a la superficie de apoyo.</p>
+<p>${_t('La igualdad por sí sola no garantiza la estabilidad. También importa la disposición de las barras y de los apoyos. Una estructura puede tener un mecanismo en una zona y barras redundantes en otra.')}</p>
+<div class="th4">${CASOS.map((c) => fig(fig3(c.id), `${cap[c.id]}<br>${cuenta(c)}${c.id === 'inestable' ? '<br>' + _t('pero puede desplazarse en horizontal') : ''}`)).join('')}</div>`);
+    b.push(`<h3>${_t('4. Reacciones y estructuras compuestas.')}</h3>
+<p>${_t('Para determinar las reacciones, aísla la estructura y sustituye los apoyos por las fuerzas que ejercen sobre ella. Un apoyo articulado fijo aporta dos componentes de reacción. Un apoyo móvil ideal aporta una reacción perpendicular a la superficie de apoyo.')}</p>
 <div class="f">${eq3}</div>
-<p>Toma X positivo hacia la derecha, Y positivo hacia arriba y los momentos antihorarios positivos. Elige el punto O para eliminar incógnitas de la ecuación de momentos.</p>
+<p>${_t('Toma X positivo hacia la derecha, Y positivo hacia arriba y los momentos antihorarios positivos. Elige el punto O para eliminar incógnitas de la ecuación de momentos.')}</p>
 ${fig(fig4a())}
-<p>Si hay más de tres componentes de reacción desconocidas, las tres ecuaciones del conjunto no bastan. En una estructura compuesta se pueden aislar las partes unidas por articulaciones interiores y plantear el equilibrio de cada una.</p>
-<p>Una articulación ideal transmite fuerzas y no transmite momentos. Las fuerzas de enlace entre cuerpos son iguales y opuestas y se cancelan al reunir el conjunto. Si hay una carga exterior aplicada en la articulación, inclúyela una sola vez al separar los cuerpos.</p>
-${fig(fig4b(), '<span class="th-et">C<sub>x</sub>, C<sub>y</sub>, D<sub>x</sub>, D<sub>y</sub></span>: fuerzas de enlace, iguales y opuestas en cada pareja. <span class="th-rt">A<sub>x</sub>, A<sub>y</sub>, B<sub>y</sub>, E<sub>x</sub>, E<sub>y</sub></span>: reacciones exteriores. <span class="th-lt">F</span>: carga.')}`);
-    b.push(`<h3>5. Método de los nudos.</h3>
-<p>Aísla un nudo. Como todas las fuerzas concurren en él, se dispone de dos ecuaciones independientes de equilibrio.</p>
+<p>${_t('Si hay más de tres componentes de reacción desconocidas, las tres ecuaciones del conjunto no bastan. En una estructura compuesta se pueden aislar las partes unidas por articulaciones interiores y plantear el equilibrio de cada una.')}</p>
+<p>${_t('Una articulación ideal transmite fuerzas y no transmite momentos. Las fuerzas de enlace entre cuerpos son iguales y opuestas y se cancelan al reunir el conjunto. Si hay una carga exterior aplicada en la articulación, inclúyela una sola vez al separar los cuerpos.')}</p>
+${fig(fig4b(), _t('<span class="th-et">C<sub>x</sub>, C<sub>y</sub>, D<sub>x</sub>, D<sub>y</sub></span>: fuerzas de enlace, iguales y opuestas en cada pareja. <span class="th-rt">A<sub>x</sub>, A<sub>y</sub>, B<sub>y</sub>, E<sub>x</sub>, E<sub>y</sub></span>: reacciones exteriores. <span class="th-lt">F</span>: carga.'))}`);
+    b.push(`<h3>${_t('5. Método de los nudos.')}</h3>
+<p>${_t('Aísla un nudo. Como todas las fuerzas concurren en él, se dispone de dos ecuaciones independientes de equilibrio.')}</p>
 <div class="f">ΣF<sub>x</sub> = 0 &nbsp;·&nbsp; ΣF<sub>y</sub> = 0</div>
 <ol>
-<li>Elige un nudo con una incógnita o con dos incógnitas de direcciones no alineadas.</li>
-<li>Supón inicialmente que las barras desconocidas están a tracción. Dibuja sus fuerzas saliendo del nudo.</li>
-<li>Proyecta las fuerzas sobre los ejes y resuelve las ecuaciones. Un resultado negativo indica compresión.</li>
-<li>Lleva el esfuerzo obtenido al otro extremo de la barra con el mismo valor y sentido opuesto sobre el nudo contiguo. Continúa por otro nudo resoluble.</li>
+<li>${_t('Elige un nudo con una incógnita o con dos incógnitas de direcciones no alineadas.')}</li>
+<li>${_t('Supón inicialmente que las barras desconocidas están a tracción. Dibuja sus fuerzas saliendo del nudo.')}</li>
+<li>${_t('Proyecta las fuerzas sobre los ejes y resuelve las ecuaciones. Un resultado negativo indica compresión.')}</li>
+<li>${_t('Lleva el esfuerzo obtenido al otro extremo de la barra con el mismo valor y sentido opuesto sobre el nudo contiguo. Continúa por otro nudo resoluble.')}</li>
 </ol>
-<p>Si las fuerzas se dibujan a escala, colocando el origen de cada vector en el extremo del anterior, el <b>polígono de fuerzas</b> debe cerrar.</p>
-${fig(fig5(), 'Sentidos reales: las dos barras salen comprimidas y empujan el nudo.')}`);
-    b.push(`<h3>6. Barras de esfuerzo nulo.</h3>
-<p>Antes de operar, observa la geometría y todas las fuerzas que actúan sobre el nudo, incluidas las reacciones.</p>
+<p>${_t('Si las fuerzas se dibujan a escala, colocando el origen de cada vector en el extremo del anterior, el <b>polígono de fuerzas</b> debe cerrar.')}</p>
+${fig(fig5(), _t('Sentidos reales: las dos barras salen comprimidas y empujan el nudo.'))}`);
+    b.push(`<h3>${_t('6. Barras de esfuerzo nulo.')}</h3>
+<p>${_t('Antes de operar, observa la geometría y todas las fuerzas que actúan sobre el nudo, incluidas las reacciones.')}</p>
 <ul>
-<li><b>Dos barras no alineadas y ninguna fuerza exterior.</b> Ambas tienen esfuerzo nulo.</li>
-<li><b>Tres barras, dos alineadas, y ninguna fuerza exterior.</b> La tercera tiene esfuerzo nulo.</li>
-<li><b>Dos barras no alineadas y una fuerza exterior alineada con una de ellas.</b> La otra barra tiene esfuerzo nulo.</li>
+<li>${_t('<b>Dos barras no alineadas y ninguna fuerza exterior.</b> Ambas tienen esfuerzo nulo.')}</li>
+<li>${_t('<b>Tres barras, dos alineadas, y ninguna fuerza exterior.</b> La tercera tiene esfuerzo nulo.')}</li>
+<li>${_t('<b>Dos barras no alineadas y una fuerza exterior alineada con una de ellas.</b> La otra barra tiene esfuerzo nulo.')}</li>
 </ul>
-<div class="th3">${[1, 2, 3].map((k) => fig(fig6(k), ['Dos barras, sin fuerza', 'Tres barras, dos alineadas', 'Fuerza alineada con una barra'][k - 1])).join('')}</div>
-<p class="th-ojo"><b>Una barra de esfuerzo nulo puede ser imprescindible para la estabilidad o transmitir fuerzas ante otro estado de cargas.</b></p>`);
-    b.push(`<h3>7. Método de las secciones o de Ritter.</h3>
-<p>Traza un corte imaginario, aísla una de las partes y sustituye las barras cortadas por sus fuerzas axiles. Escoge la parte que facilite el cálculo.</p>
+<div class="th3">${[1, 2, 3].map((k) => fig(fig6(k), _t([_t('Dos barras, sin fuerza'), _t('Tres barras, dos alineadas'), _t('Fuerza alineada con una barra')][k - 1]))).join('')}</div>
+<p class="th-ojo"><b>${_t('Una barra de esfuerzo nulo puede ser imprescindible para la estabilidad o transmitir fuerzas ante otro estado de cargas.')}</b></p>`);
+    b.push(`<h3>${_t('7. Método de las secciones o de Ritter.')}</h3>
+<p>${_t('Traza un corte imaginario, aísla una de las partes y sustituye las barras cortadas por sus fuerzas axiles. Escoge la parte que facilite el cálculo.')}</p>
 <div class="f">${eq3}</div>
 <ul>
-<li>Para obtener todos los esfuerzos desconocidos de un solo corte, procura que haya como máximo tres y que las ecuaciones sean independientes.</li>
-<li>Para calcular uno de ellos, toma momentos en la intersección de las líneas de acción de los otros dos. Ese punto puede quedar fuera de la cercha.</li>
-<li>Si dos fuerzas desconocidas son paralelas, proyecta perpendicularmente a ellas para eliminarlas de la ecuación.</li>
-<li>Si las tres líneas de acción son concurrentes o las tres son paralelas, las ecuaciones de una sola parte no permiten determinar simultáneamente los tres esfuerzos.</li>
+<li>${_t('Para obtener todos los esfuerzos desconocidos de un solo corte, procura que haya como máximo tres y que las ecuaciones sean independientes.')}</li>
+<li>${_t('Para calcular uno de ellos, toma momentos en la intersección de las líneas de acción de los otros dos. Ese punto puede quedar fuera de la cercha.')}</li>
+<li>${_t('Si dos fuerzas desconocidas son paralelas, proyecta perpendicularmente a ellas para eliminarlas de la ecuación.')}</li>
+<li>${_t('Si las tres líneas de acción son concurrentes o las tres son paralelas, las ecuaciones de una sola parte no permiten determinar simultáneamente los tres esfuerzos.')}</li>
 </ul>
-${fig(fig7(), 'Sólido libre: parte izquierda del corte. Con momentos en O, donde se cortan las prolongaciones de los dos cordones, solo queda N<sub>d</sub>. O es un punto auxiliar, no un nudo.')}`);
-    b.push(`<h3>8. Influencia del canto de la cercha.</h3>
-<p>Compara la cercha con una viga de la misma luz, apoyos y cargas. El momento flector y el cortante de la viga equivalente ayudan a interpretar los esfuerzos axiles de la cercha.</p>
-<p>En una cercha de cordones horizontales paralelos separados una distancia h, el orden de magnitud del esfuerzo de los cordones se puede estimar mediante</p>
-<div class="f">|N<sub>cordón</sub>| ≈ ${fr('|M|', 'h')}</div>
-<p>Para calcularlo con un corte de Ritter, toma el momento de las cargas y reacciones de la parte aislada respecto al punto en el que se cruzan las líneas de acción de la diagonal y del otro cordón. El brazo del cordón estudiado es h.</p>
-<p>Si una única diagonal absorbe el cortante de la sección y forma un ángulo θ con la horizontal,</p>
-<div class="f">|N<sub>diagonal</sub>| = ${fr('|V|', '|sen θ|')}</div>
-<p>Para una misma luz y unas mismas cargas, aumentar el canto suele reducir los esfuerzos de los cordones. Para un mismo cortante, una diagonal más tendida necesita un esfuerzo axil mayor. Estas relaciones dependen de la geometría y del corte elegido.</p>
-${fig(fig8(), 'M y V son el momento flector y el cortante de la viga equivalente, no de las barras: cada barra de la cercha solo trabaja a axil.')}`);
+${fig(fig7(), _t('Sólido libre: parte izquierda del corte. Con momentos en O, donde se cortan las prolongaciones de los dos cordones, solo queda N<sub>d</sub>. O es un punto auxiliar, no un nudo.'))}`);
+    b.push(`<h3>${_t('8. Influencia del canto de la cercha.')}</h3>
+<p>${_t('Compara la cercha con una viga de la misma luz, apoyos y cargas. El momento flector y el cortante de la viga equivalente ayudan a interpretar los esfuerzos axiles de la cercha.')}</p>
+<p>${_t('En una cercha de cordones horizontales paralelos separados una distancia h, el orden de magnitud del esfuerzo de los cordones se puede estimar mediante')}</p>
+<div class="f">|N<sub>${_t('cordón')}</sub>| ≈ ${fr('|M|', 'h')}</div>
+<p>${_t('Para calcularlo con un corte de Ritter, toma el momento de las cargas y reacciones de la parte aislada respecto al punto en el que se cruzan las líneas de acción de la diagonal y del otro cordón. El brazo del cordón estudiado es h.')}</p>
+<p>${_t('Si una única diagonal absorbe el cortante de la sección y forma un ángulo θ con la horizontal,')}</p>
+<div class="f">|N<sub>${_t('diagonal')}</sub>| = ${fr('|V|', _t('|sen θ|'))}</div>
+<p>${_t('Para una misma luz y unas mismas cargas, aumentar el canto suele reducir los esfuerzos de los cordones. Para un mismo cortante, una diagonal más tendida necesita un esfuerzo axil mayor. Estas relaciones dependen de la geometría y del corte elegido.')}</p>
+${fig(fig8(), _t('M y V son el momento flector y el cortante de la viga equivalente, no de las barras: cada barra de la cercha solo trabaja a axil.'))}`);
     return b;
   }
 

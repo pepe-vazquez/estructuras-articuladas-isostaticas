@@ -26,6 +26,10 @@ function prueba(nombre, fn) {
 const cerca = (a, b, tol, txt) => assert.ok(Math.abs(a - b) <= (tol || 1e-6), `${txt || ''} ${a} ≠ ${b}`);
 const ejemplo = (i) => M.desdeEjemplo(EJEMPLOS[i]);
 const validos = EJEMPLOS.map((_, i) => i).filter((i) => Calculo.calcular(ejemplo(i)).valido);
+// El examen de 2025 no se puede resolver entero por nudos (el enunciado pide antes un corte):
+// queda aparte y se comprueba en su propia prueba.
+const soloNudos = (i) => EJEMPLOS[i].nombre !== 'Examen de 2025';
+const completos = validos.filter(soloNudos);
 const porNombre = (T) => Object.fromEntries(T.G.map((g) => [g.name, T.J.Nv[g.i]]));   // valores presentados
 
 // Equilibrio de cada paso con los valores obtenidos: Σ fuerzas = 0 en el nudo.
@@ -77,7 +81,7 @@ function revisarEscritura(T, txt) {
 
 // ---------------------------------------------------------------------
 prueba('todos los ejemplos válidos: recorrido completo, igual que el motor y con el último nudo de cierre', () => {
-  validos.forEach((i) => {
+  completos.forEach((i) => {
     const e = ejemplo(i), r = Calculo.calcular(e), T = Nudos.resolver(e, r, []);
     assert.ok(T.J.completo, `${EJEMPLOS[i].nombre}: incompleto`);
     assert.ok(T.ok, `${EJEMPLOS[i].nombre}: no coincide con el motor (${T.dif})`);
@@ -87,6 +91,17 @@ prueba('todos los ejemplos válidos: recorrido completo, igual que el motor y co
     revisarPasos(T, EJEMPLOS[i].nombre);
     revisarEscritura(T, EJEMPLOS[i].nombre);
   });
+});
+
+prueba('examen de 2025: los nudos se detienen donde el enunciado pide el corte, con valores del motor', () => {
+  const i = EJEMPLOS.findIndex((x) => x.nombre === 'Examen de 2025');
+  const e = ejemplo(i), r = Calculo.calcular(e), T = Nudos.resolver(e, r, []);
+  assert.ok(r.valido && !T.J.completo, 'válido e incompleto por nudos');
+  assert.ok(T.J.atascados.length > 0, 'indica dónde se detiene');
+  T.J.N.forEach((v, b) => { if (v !== null) assert.ok(Math.abs(v - r.barras[b].N) < 1e-9, 'valor parcial = motor'); });
+  const nom = (b) => M.nombreBarra(e, e.barras[b]);
+  const hechas = T.J.N.map((v, b) => (v !== null ? nom(b) : null)).filter(Boolean).sort();
+  assert.deepStrictEqual(hechas, ['CG', 'DB', 'DI', 'GK', 'HD', 'HI', 'JG', 'JK'].sort(), 'barras resueltas: ' + hechas);
 });
 
 prueba('triángulo 3-4-5 resuelto a mano', () => {
@@ -144,7 +159,7 @@ prueba('ménsula: barras nulas reconocibles sin calcular, con su razón y en cas
 
 prueba('orden alternativo: cualquier nudo ofrecido da una secuencia válida, completa y que coincide con el motor', () => {
   let probadas = 0;
-  validos.forEach((i) => {
+  completos.forEach((i) => {
     const e = ejemplo(i), r = Calculo.calcular(e), T0 = Nudos.resolver(e, r, []);
     T0.J.orden.forEach((o, q) => {
       o.otros.forEach((k) => {
@@ -165,7 +180,7 @@ prueba('orden alternativo: cualquier nudo ofrecido da una secuencia válida, com
 prueba('orden alternativo encadenado al azar (varias elecciones seguidas)', () => {
   let s = 7;
   const azar = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
-  validos.forEach((i) => {
+  completos.forEach((i) => {
     const e = ejemplo(i), r = Calculo.calcular(e);
     for (let rep = 0; rep < 20; rep += 1) {
       let pref = [];

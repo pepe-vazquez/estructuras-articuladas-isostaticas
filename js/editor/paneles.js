@@ -8,6 +8,8 @@
    ===================================================================== */
 (function (raiz) {
   'use strict';
+  // Textos en el idioma elegido (js/i18n.js); sin ese módulo, en castellano.
+  const _t = (s, ...a) => (raiz.EA && raiz.EA.I18n ? raiz.EA.I18n.t(s, ...a) : (a.length ? String(s).replace(/\{(\d+)\}/g, (m, i) => (a[i] != null ? a[i] : m)) : s));
 
   const M = raiz.EA.Modelo;
   const S = raiz.EA.Svg;
@@ -86,12 +88,12 @@
     }
 
     borrar(id, texto) {
-      return `<button type="button" class="del" data-borrar="${id}" title="Eliminar ${texto}" aria-label="Eliminar ${texto}">${X_SVG}</button>`;
+      return `<button type="button" class="del" data-borrar="${id}" title="${texto}" aria-label="${texto}">${X_SVG}</button>`;
     }
 
     selectorNudo(id, actual) {
       const op = this.e.nudos.map((n) => `<option value="${n.id}"${n.id === actual ? ' selected' : ''}>${S.esc(n.nombre)}</option>`).join('');
-      return `<label class="fld"><span class="ul">Nudo</span><select data-campo="nudo" data-id="${id}">${op}</select></label>`;
+      return `<label class="fld"><span class="ul">${_t('Nudo')}</span><select data-campo="nudo" data-id="${id}">${op}</select></label>`;
     }
 
     botonCandado(clave, on, titOn, titOff) {
@@ -100,11 +102,11 @@
 
     filaNudo(n, enVentana) {
       const nb = M.barrasDe(this.e, n.id).length;
-      return `<span class="nm" title="Las letras siguen el orden de los nudos: de abajo arriba y de izquierda a derecha">${S.esc(n.nombre)}</span>` +
+      return `<span class="nm" title="${_t('Las letras siguen el orden de los nudos: de abajo arriba y de izquierda a derecha')}">${S.esc(n.nombre)}</span>` +
         this.campo(n.id, 'x', n.x, 'x', 'm') + this.campo(n.id, 'y', n.y, 'y', 'm') +
-        this.botonCandado(n.id, n.bloqueado, `Nudo ${n.nombre} con candado: no se mueve. Pulsa para quitarlo`, `Poner candado al nudo ${n.nombre}: no se podrá mover`) +
-        this.borrar(n.id, 'el nudo ' + n.nombre) +
-        (enVentana && nb === 2 ? `<button type="button" class="btn mini" data-unir="${n.id}" title="Quita el nudo y deja una sola barra recta entre los otros dos extremos">Quitar el nudo y unir sus dos barras</button>` : '');
+        this.botonCandado(n.id, n.bloqueado, _t('Nudo {0} con candado: no se mueve. Pulsa para quitarlo', n.nombre), _t('Poner candado al nudo {0}: no se podrá mover', n.nombre)) +
+        this.borrar(n.id, _t('Eliminar el nudo {0}', S.esc(n.nombre))) +
+        (enVentana && nb === 2 ? _t('<button type="button" class="btn mini" data-unir="{0}" title="Quita el nudo y deja una sola barra recta entre los otros dos extremos">Quitar el nudo y unir sus dos barras</button>', n.id) : '');
     }
 
     filaCota(clave) {
@@ -117,8 +119,8 @@
       // nudos de los extremos, de izquierda a derecha (o de abajo arriba)
       const [N1, N2] = A[eje] <= B[eje] ? [A, B] : [B, A];
       return this.campo(clave, 'cota', Math.abs(B[eje] - A[eje]), `Distancia ${N1.nombre}${N2.nombre}`, 'm', 80) +
-        this.botonCandado(clave, est !== 'no', est === 'impl' ? 'Cota fijada: los nudos de sus extremos tienen candado' : 'Cota bloqueada: pulsa para desbloquearla', 'Bloquear esta cota') +
-        `<span class="nota">${est === 'no' ? (parciales > 1 ? `El cambio se reparte entre sus ${parciales} cotas parciales, en proporción a su longitud (las que tienen candado no cambian); ` : 'Al cambiarla ') + 'se desplaza lo que está a la ' + (eje === 'x' ? 'derecha' : 'parte de arriba') + '; si allí hay algo con candado, se desplaza lo del otro lado. Escribe 0 para alinear sus nudos.' : 'Cota bloqueada: quita el candado para cambiarla.'}</span>`;
+        this.botonCandado(clave, est !== 'no', est === 'impl' ? _t('Cota fijada: los nudos de sus extremos tienen candado') : _t('Cota bloqueada: pulsa para desbloquearla'), _t('Bloquear esta cota')) +
+        `<span class="nota">${est === 'no' ? (parciales > 1 ? _t('El cambio se reparte entre sus {0} cotas parciales, en proporción a su longitud (las que tienen candado no cambian); ', parciales) : _t('Al cambiarla ')) + (eje === 'x' ? _t('se desplaza lo que está a la derecha') : _t('se desplaza lo que está a la parte de arriba')) + _t('; si allí hay algo con candado, se desplaza lo del otro lado. Escribe 0 para alinear sus nudos.') : _t('Cota bloqueada: quita el candado para cambiarla.')}</span>`;
     }
 
     filaBarra(b, enVentana) {
@@ -126,7 +128,7 @@
       const A = M.nudo(e, b.a), B = M.nudo(e, b.b);
       const tramos = '';
       return `<span class="nm">${S.esc(M.nombreBarra(e, b))}</span><span class="dat">L = ${S.num(G.distancia(A, B))} m</span><span class="dat">θ = ${S.num(G.anguloConHorizontal(A, B))}°</span>` +
-        this.borrar(b.id, 'la barra ' + M.nombreBarra(e, b)) + tramos;
+        this.borrar(b.id, _t('Eliminar la barra {0}', S.esc(M.nombreBarra(e, b)))) + tramos;
     }
 
     // Selector de ejes: globales (x, y) o locales de una barra que llega al nudo.
@@ -134,12 +136,12 @@
       const e = this.e;
       const bs = M.barrasDe(e, el.nudo);
       const loc = !!el.refBarra;
-      let h = `<span class="seg" role="group" aria-label="Ejes de referencia del ángulo" title="Global: ángulo respecto al eje x. Local: ángulo respecto a una barra que llega al nudo (medido desde la barra, antihorario).">` +
-        `<button type="button" data-ejes="g" data-id="${el.id}" aria-pressed="${!loc}">Global</button>` +
-        `<button type="button" data-ejes="l" data-id="${el.id}" aria-pressed="${loc}"${bs.length ? '' : ' disabled'}>Local</button></span>`;
+      let h = `<span class="seg" role="group" aria-label="${_t('Ejes de referencia del ángulo')}" title="${_t('Global: ángulo respecto al eje x. Local: ángulo respecto a una barra que llega al nudo (medido desde la barra, antihorario).')}">` +
+        `<button type="button" data-ejes="g" data-id="${el.id}" aria-pressed="${!loc}">${_t('Global')}</button>` +
+        `<button type="button" data-ejes="l" data-id="${el.id}" aria-pressed="${loc}"${bs.length ? '' : ' disabled'}>${_t('Local')}</button></span>`;
       if (loc) {
         const op = bs.map((b) => `<option value="${b.id}"${b.id === el.refBarra ? ' selected' : ''}>${S.esc(M.nombreBarra(e, b))}</option>`).join('');
-        h += `<label class="fld"><span class="ul">barra</span><select data-campo="refBarra" data-id="${el.id}">${op}</select></label>`;
+        h += `<label class="fld"><span class="ul">${_t('barra')}</span><select data-campo="refBarra" data-id="${el.id}">${op}</select></label>`;
       }
       return h;
     }
@@ -149,8 +151,8 @@
       if (el.refBarra) {
         const d = (ang, txt, tit) => `<button type="button" data-angloc="${ang}" data-id="${el.id}" title="${tit}" aria-pressed="${Math.abs(G.normalizarAngulo(el.angLocal - ang)) < 1e-9}">${txt}</button>`;
         return this.campo(el.id, 'angLocal', el.angLocal, simbolo + '′', '°', 62) +
-          `<span class="seg rap" role="group" aria-label="Dirección respecto a la barra">${d(0, '∥', 'En la dirección de la barra (0°)')}${d(180, '−∥', 'En la dirección de la barra, sentido contrario (180°)')}${d(90, '⊥', 'Perpendicular a la barra (90°)')}${d(-90, '−⊥', 'Perpendicular a la barra, sentido contrario (−90°)')}</span>` +
-          `<span class="dat">${simbolo} = ${S.num(el.angulo)}° global</span>`;
+          `<span class="seg rap" role="group" aria-label="${_t('Dirección respecto a la barra')}">${d(0, '∥', _t('En la dirección de la barra (0°)'))}${d(180, '−∥', _t('En la dirección de la barra, sentido contrario (180°)'))}${d(90, '⊥', _t('Perpendicular a la barra (90°)'))}${d(-90, '−⊥', _t('Perpendicular a la barra, sentido contrario (−90°)'))}</span>` +
+          `<span class="dat">${simbolo} = ${S.num(el.angulo)}${_t('° global')}</span>`;
       }
       return this.campo(el.id, 'angulo', el.angulo, simbolo, '°', 62) + rapidos;
     }
@@ -159,11 +161,11 @@
       const t = (v, txt) => `<button type="button" data-tipo="${v}" data-id="${a.id}" aria-pressed="${a.tipo === v}">${txt}</button>`;
       const d = (ang, txt, tit) => `<button type="button" data-ang="${ang}" data-id="${a.id}" title="${tit}" aria-pressed="${Math.abs(a.angulo - ang) < 1e-9}">${txt}</button>`;
       return `<span class="ico">${S.ICONOS[a.tipo]}</span>` + this.selectorNudo(a.id, a.nudo) +
-        `<span class="seg" role="group" aria-label="Tipo de apoyo">${t('fijo', 'Fijo')}${t('movil', 'Móvil')}</span>` +
-        this.campoAngulo(a, 'α', `<span class="seg rap" role="group" aria-label="Posición del apoyo">${d(90, '↑', 'Apoyo debajo del nudo (α = 90°)')}${d(270, '↓', 'Apoyo encima del nudo (α = 270°)')}${d(0, '→', 'Apoyo a la izquierda del nudo (α = 0°)')}${d(180, '←', 'Apoyo a la derecha del nudo (α = 180°)')}</span>`) +
+        `<span class="seg" role="group" aria-label="${_t('Tipo de apoyo')}">${t('fijo', _t('Fijo'))}${t('movil', _t('Móvil'))}</span>` +
+        this.campoAngulo(a, 'α', `<span class="seg rap" role="group" aria-label="${_t('Posición del apoyo')}">${d(90, '↑', _t('Apoyo debajo del nudo (α = 90°)'))}${d(270, '↓', _t('Apoyo encima del nudo (α = 270°)'))}${d(0, '→', _t('Apoyo a la izquierda del nudo (α = 0°)'))}${d(180, '←', _t('Apoyo a la derecha del nudo (α = 180°)'))}</span>`) +
         this.selectorEjes(a) +
-        this.borrar(a.id, 'el apoyo') +
-        `<span class="nota">${a.tipo === 'movil' ? 'α: dirección de la reacción, del suelo hacia el nudo (90° = vertical hacia arriba).' : 'α: orientación del dibujo del apoyo (90° = debajo del nudo). Un apoyo fijo tiene dos reacciones, en x y en y.'}</span>`;
+        this.borrar(a.id, _t('Eliminar el apoyo')) +
+        `<span class="nota">${a.tipo === 'movil' ? _t('α: dirección de la reacción, del suelo hacia el nudo (90° = vertical hacia arriba).') : _t('α: orientación del dibujo del apoyo (90° = debajo del nudo). Un apoyo fijo tiene dos reacciones, en x y en y.')}</span>`;
     }
 
     filaCarga(c) {
@@ -172,8 +174,8 @@
       const d = (ang, txt, tit) => `<button type="button" data-ang="${ang}" data-id="${c.id}" title="${tit}" aria-pressed="${Math.abs(c.angulo - ang) < 1e-9}">${txt}</button>`;
       return `<span class="nm">${S.subindice(M.nombreCarga(e, c))}</span>` + this.selectorNudo(c.id, c.nudo) +
         this.campo(c.id, 'P', c.P, 'P', 'kN', 62) +
-        this.campoAngulo(c, 'θ', `<span class="seg rap" role="group" aria-label="Dirección rápida">${d(-90, '↓', 'Hacia abajo (θ = −90°)')}${d(90, '↑', 'Hacia arriba (θ = 90°)')}${d(180, '←', 'Hacia la izquierda (θ = 180°)')}${d(0, '→', 'Hacia la derecha (θ = 0°)')}</span>`) + this.selectorEjes(c) +
-        this.borrar(c.id, 'la carga') +
+        this.campoAngulo(c, 'θ', `<span class="seg rap" role="group" aria-label="${_t('Dirección rápida')}">${d(-90, '↓', _t('Hacia abajo (θ = −90°)'))}${d(90, '↑', _t('Hacia arriba (θ = 90°)'))}${d(180, '←', _t('Hacia la izquierda (θ = 180°)'))}${d(0, '→', _t('Hacia la derecha (θ = 0°)'))}</span>`) + this.selectorEjes(c) +
+        this.borrar(c.id, _t('Eliminar la carga')) +
         `<span class="nota num">F<sub>x</sub> = ${S.num(fx)} kN · F<sub>y</sub> = ${S.num(fy)} kN</span>`;
     }
 
@@ -204,10 +206,10 @@
       const e = this.e;
       const sel = this.editor.seleccion;
       const fila = (id, html) => `<div class="row${sel === id ? ' sel' : ''}" data-fila="${id}">${html}</div>`;
-      this.cont.nudos.innerHTML = e.nudos.length ? e.nudos.map((n) => fila(n.id, this.filaNudo(n))).join('') : '<p class="vacia">Sin nudos.</p>';
-      this.cont.barras.innerHTML = e.barras.length ? e.barras.map((b) => fila(b.id, this.filaBarra(b))).join('') : '<p class="vacia">Sin barras.</p>';
-      this.cont.apoyos.innerHTML = e.apoyos.length ? e.apoyos.map((a) => fila(a.id, this.filaApoyo(a))).join('') : '<p class="vacia">Sin apoyos.</p>';
-      this.cont.cargas.innerHTML = e.cargas.length ? e.cargas.map((c) => fila(c.id, this.filaCarga(c))).join('') : '<p class="vacia">Sin cargas.</p>';
+      this.cont.nudos.innerHTML = e.nudos.length ? e.nudos.map((n) => fila(n.id, this.filaNudo(n))).join('') : _t('<p class="vacia">Sin nudos.</p>');
+      this.cont.barras.innerHTML = e.barras.length ? e.barras.map((b) => fila(b.id, this.filaBarra(b))).join('') : _t('<p class="vacia">Sin barras.</p>');
+      this.cont.apoyos.innerHTML = e.apoyos.length ? e.apoyos.map((a) => fila(a.id, this.filaApoyo(a))).join('') : _t('<p class="vacia">Sin apoyos.</p>');
+      this.cont.cargas.innerHTML = e.cargas.length ? e.cargas.map((c) => fila(c.id, this.filaCarga(c))).join('') : _t('<p class="vacia">Sin cargas.</p>');
     }
 
     // Ventana flotante del elemento pulsado, junto a él en el dibujo.
@@ -237,7 +239,7 @@
         const [N1, N2] = cota.A[cota.eje] <= cota.B[cota.eje] ? [cota.A, cota.B] : [cota.B, cota.A];
         const yaAbierta = v.dataset.cota === id && !v.hidden;
         if (!yaAbierta || !v.contains(document.activeElement)) {
-          v.innerHTML = `<input type="text" inputmode="decimal" class="num cota-in" data-campo="cota" data-id="${id}" value="${S.numCorto(val, 3)}" aria-label="Distancia ${S.esc(N1.nombre)}${S.esc(N2.nombre)} (m)" title="Distancia ${S.esc(N1.nombre)}${S.esc(N2.nombre)}: escribe el valor o usa la rueda; Intro para aplicar, Esc para cancelar">`;
+          v.innerHTML = `<input type="text" inputmode="decimal" class="num cota-in" data-campo="cota" data-id="${id}" value="${S.numCorto(val, 3)}" aria-label="${_t('Distancia {0} (m)', S.esc(N1.nombre) + S.esc(N2.nombre))}" title="${_t('Distancia {0}: escribe el valor o usa la rueda; Intro para aplicar, Esc para cancelar', S.esc(N1.nombre) + S.esc(N2.nombre))}">`;
         }
         v.dataset.cota = id;
         v.hidden = false;
@@ -250,11 +252,11 @@
       let titulo, cuerpo, color = 'var(--line)';
       if (t === 'n') { titulo = `Nudo ${S.esc(el.nombre)}`; cuerpo = this.filaNudo(el, true); color = 'var(--fout)'; }
       if (t === 'b') { titulo = `Barra ${S.esc(M.nombreBarra(e, el))}`; cuerpo = this.filaBarra(el, true); color = 'var(--fout)'; }
-      if (t === 'k') { titulo = `Cota ${cota.eje === 'x' ? 'horizontal' : 'vertical'} entre ${S.esc(cota.A.nombre)} y ${S.esc(cota.B.nombre)}`; cuerpo = this.filaCota(id); color = 'var(--secs)'; }
-      if (t === 'a') { titulo = `Apoyo ${el.tipo === 'fijo' ? 'fijo' : 'móvil'} en ${S.esc(M.nudo(e, el.nudo).nombre)}`; cuerpo = this.filaApoyo(el); color = 'var(--fins)'; }
+      if (t === 'k') { titulo = cota.eje === 'x' ? _t('Cota horizontal entre {0} y {1}', S.esc(cota.A.nombre), S.esc(cota.B.nombre)) : _t('Cota vertical entre {0} y {1}', S.esc(cota.A.nombre), S.esc(cota.B.nombre)); cuerpo = this.filaCota(id); color = 'var(--secs)'; }
+      if (t === 'a') { titulo = el.tipo === 'fijo' ? _t('Apoyo fijo en {0}', S.esc(M.nudo(e, el.nudo).nombre)) : _t('Apoyo móvil en {0}', S.esc(M.nudo(e, el.nudo).nombre)); cuerpo = this.filaApoyo(el); color = 'var(--fins)'; }
       if (t === 'c') { titulo = `Carga ${S.subindice(M.nombreCarga(e, el))}`; cuerpo = this.filaCarga(el); color = 'var(--ink)'; }
       v.style.setProperty('--pc', color);
-      v.innerHTML = `<div class="pt">${titulo}</div><button type="button" class="pcl" data-cerrar aria-label="Cerrar">✕</button><div class="row pop-row" data-fila="${id}">${cuerpo}</div>`;
+      v.innerHTML = `<div class="pt">${titulo}</div><button type="button" class="pcl" data-cerrar aria-label="${_t('Cerrar')}">✕</button><div class="row pop-row" data-fila="${id}">${cuerpo}</div>`;
       v.hidden = false;
       this.colocarVentana();
     }
@@ -341,7 +343,7 @@
         const [eje, a, b] = id.slice(1).split(':');
         return (e) => M.cambiarCota(e, eje, a, b, valor);
       }
-      return () => ({ error: 'Campo desconocido.' });
+      return () => ({ error: _t('Campo desconocido.') });
     }
 
     instalar(el) {
@@ -381,7 +383,7 @@
         const v = M.numero(i.value);
         if (v === null) {
           this.doc.cancelar();
-          this.alCambiar('error', 'Escribe un número (con coma o punto decimal).');
+          this.alCambiar('error', _t('Escribe un número (con coma o punto decimal).'));
           this.alCambiar('estructura');   // vuelve a mostrar el valor anterior
           return;
         }
@@ -457,7 +459,7 @@
           this.editor.aplicar((e) => {
             const el = id[0] === 'c' ? M.carga(e, id) : M.apoyo(e, id);
             const bs = M.barrasDe(e, el.nudo);
-            if (!bs.length) return { error: 'El nudo no tiene barras para tomar ejes locales.' };
+            if (!bs.length) return { error: _t('El nudo no tiene barras para tomar ejes locales.') };
             return M.referirA(e, id, bs[0].id);
           });
           return;

@@ -172,7 +172,8 @@ prueba('todos los cortes válidos de los ejemplos: las dos partes, el motor y el
         const B = Sec.analizar(e, r, c, A.partes[s][0]);
         assert.strictEqual(B.lado, s);
         revisarCorte(e, r, B, `${EJEMPLOS[i].nombre} ${c} parte ${s}`);
-        B.U.forEach((u) => cerca(B.val.get(u.i), Tn.J.N[u.i], 1e-6, 'nudos'));
+        // con el motor siempre; con los nudos, cuando el método llega a esa barra (examen de 2025)
+        B.U.forEach((u) => { cerca(B.val.get(u.i), r.barras[u.i].N, 1e-6, 'motor'); if (Tn.J.N[u.i] !== null) cerca(B.val.get(u.i), Tn.J.N[u.i], 1e-6, 'nudos'); });
         if (B.sinApoyos) sinApoyos += 1; else conApoyos += 1;
         if (B.pasos.some((p) => p.tipo === 'M' && p.nudoO == null)) fuera += 1;
       });

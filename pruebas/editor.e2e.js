@@ -14,7 +14,7 @@ const fallos = [];
 (async () => {
   const navegador = await chromium.launch({ executablePath: process.argv[3] || undefined, args: ['--no-sandbox'] });
   const TAM = { width: 1440, height: 1000 };
-  const p = await navegador.newPage({ viewport: TAM });
+  const p = await navegador.newPage({ viewport: TAM, locale: 'es-ES' });
   const errores = [];
   p.on('pageerror', (e) => errores.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
@@ -74,6 +74,18 @@ const fallos = [];
     assert.strictEqual(e.nudos.length, 3);
     assert.strictEqual(await p.locator('#lnudos .row').count(), 3);
     assert.match(await p.textContent('#recuento'), /n = 3 nudos.*b = 3 barras.*r = 3 reacciones/s);
+  });
+
+  await prueba('«Ocultar resultados» activado al abrir, destacado y justo debajo del selector de ejemplos', async () => {
+    assert.ok(await p.isChecked('#ocultar1') && await p.isChecked('#ocultar') && await p.isChecked('#ocultar3'));
+    assert.ok(await p.evaluate(() => document.body.classList.contains('hideres')));
+    const sel = await p.locator('#ejemplo').boundingBox(), caja = await p.locator('#ocbox').boundingBox(), ms = await p.locator('#mssave').boundingBox();
+    assert.ok(caja.y > sel.y + sel.height - 1 && caja.y < ms.y, 'entre el selector y los botones de guardar');
+    assert.ok(caja.width > 900, 'a todo el ancho: ' + caja.width);
+    assert.ok(await p.locator('#ocbox .och').isVisible(), 'con la explicación');
+    await p.uncheck('#ocultar1'); await fotograma();
+    assert.ok(!(await p.locator('#ocbox .och').isVisible()));
+    assert.ok(!(await p.isChecked('#ocultar3')));
   });
 
   await prueba('añadir nudos con la herramienta Nudo (imán a la rejilla)', async () => {
@@ -416,6 +428,8 @@ const fallos = [];
       });
       assert.ok(r, 'ejemplo ' + i + ' dentro del dibujo');
     }
+    // los exámenes dejan «Ocultar resultados» activado: se quita para las pruebas siguientes
+    if (await p.isChecked('#ocultar1')) { await p.uncheck('#ocultar1'); await fotograma(); }
   });
 
   await prueba('Vaciar se puede deshacer', async () => {
@@ -1781,7 +1795,7 @@ const fallos = [];
   });
 
   await prueba('móvil: el dibujo se adapta al ancho y se puede añadir un nudo tocando', async () => {
-    const m = await navegador.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const m = await navegador.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'es-ES' });
     await m.goto(URL); await m.waitForTimeout(300);
     const W = await m.evaluate(() => EA.app.editor.W);
     assert.ok(W < 390, 'ancho ' + W);
@@ -1793,6 +1807,86 @@ const fallos = [];
     assert.strictEqual(await m.evaluate(() => EA.app.doc.estado.nudos.length), 4);
     await m.screenshot({ path: path.join(__dirname, 'capturas', 'movil.png'), fullPage: false });
     await m.close();
+  });
+
+  // ---------- v1.0: ejemplo cargado, ocultar junto al selector y alcance de secciones ----------
+  await prueba('ejemplo cargado: nombre y enunciado junto al editor; al modificarlo se indica; al deshacer vuelve', async () => {
+    await cargar(7);
+    assert.match(await p.textContent('#exinfo'), /^Ejemplo Tres partes unidas por dos articulaciones \(examen de 2002\)/);
+    assert.match(await p.textContent('#exinfo .exnota'), /Cercha de examen \(2002\)/);
+    assert.strictEqual(await p.$eval('#ejemplo', (s) => s.value), '');
+    await p.evaluate(() => { const d = EA.app.doc; const e = JSON.parse(JSON.stringify(d.estado)); e.cargas[0].P = 20; d.aplicar ? d.reemplazar(e) : 0; EA.app.actualizar(false); });
+    await fotograma();
+    assert.match(await p.textContent('#exinfo'), /^Modificación del ejemplo Tres partes/);
+    assert.ok(await p.$eval('#exinfo', (x) => x.classList.contains('mod')));
+    await p.click('#undo'); await fotograma();
+    assert.match(await p.textContent('#exinfo'), /^Ejemplo Tres partes/);
+    await cargar(0);
+    assert.strictEqual(await p.textContent('#exinfo .exn b'), 'Triángulo con carga en el vértice');
+    assert.strictEqual(await p.$('#exinfo .exnota'), null, 'sin enunciado');
+    await p.click('#clr'); await fotograma();
+    assert.ok(await p.$eval('#exinfo', (x) => x.hidden));
+    await cargar(3);
+    assert.match(await p.textContent('#exinfo'), /Celosía Warren/);
+  });
+
+  await prueba('ocultar junto al selector: se activa antes de cargar y los tres controles van sincronizados', async () => {
+    await p.check('#ocultar1'); await fotograma();
+    assert.deepStrictEqual(await p.$$eval('.ocultar-chk', (l) => l.map((c) => c.checked)), [true, true, true]);
+    await cargar(4);
+    assert.ok(await p.evaluate(() => document.body.classList.contains('hideres')), 'sigue activo al cargar');
+    const tapados = await p.$$eval('#res .rv', (l) => l.length && l.every((x) => /blur/.test(getComputedStyle(x).filter)));
+    assert.ok(tapados, 'valores tapados al cargar');
+    await p.locator('#res .rv').first().click(); await fotograma();
+    assert.strictEqual(await p.$$eval('#res .rv.shown', (l) => l.length), 1, 'se descubre uno a uno');
+    await p.uncheck('#ocultar3'); await fotograma();
+    assert.deepStrictEqual(await p.$$eval('.ocultar-chk', (l) => l.map((c) => c.checked)), [false, false, false]);
+    await cargar(3);
+  });
+
+  // ---------- Exámenes reales ----------
+  await prueba('exámenes: grupo propio, se abren con los resultados ocultos y el enunciado separado de las aclaraciones', async () => {
+    const ex = await p.$$eval('#ejemplo optgroup', (l) => l.filter((g) => g.label === 'Exámenes').map((g) => [...g.querySelectorAll('option')].map((o) => [o.value, o.textContent])));
+    assert.strictEqual(ex.length, 1);
+    assert.deepStrictEqual(ex[0].map((x) => x[1]), ['Examen de 1988', 'Examen de 1990', 'Examen de 2000', 'Examen de 2015', 'Examen de 2025']);
+    assert.ok(await p.$$eval('#ejemplo option', (l) => l.some((o) => /examen de 2002/.test(o.textContent))), 'el de 2002 sigue en su grupo');
+    const esperado = { 1988: [5, 6], 1990: [9, 15], 2000: [7, 11], 2015: [11, 19], 2025: [11, 19] };
+    for (const [v, nombre] of ex[0]) {
+      assert.ok(!(await p.isChecked('#ocultar1')));
+      await cargar(Number(v));
+      const y = nombre.slice(-4);
+      assert.ok(await p.isChecked('#ocultar1'), y + ': resultados ocultos al abrir');
+      const e = await estado();
+      assert.deepStrictEqual([e.nudos.length, e.barras.length], esperado[y], y);
+      assert.ok(await p.evaluate(() => EA.Calculo.calcular(EA.app.doc.estado).valido), y + ' válido');
+      assert.match(await p.textContent('#exinfo .exenun'), /^Enunciado /);
+      assert.ok((await p.$$eval('#exinfo .exacl li', (l) => l.length)) >= 2, y + ': aclaraciones aparte');
+      const tapados = await p.$$eval('#res .rv', (l) => l.length && l.every((x) => /blur/.test(getComputedStyle(x).filter)));
+      assert.ok(tapados, y + ': valores tapados');
+      if (y === '2025') {
+        assert.match(await p.textContent('#exinfo .exenun'), /reacciones de vínculo en H y K.*HI, DI y DB.*IJ, IE e IB/);
+        await p.screenshot({ path: path.join(__dirname, 'capturas', 'examen-2025.png') });
+      }
+      if (y === '2015') assert.match(await p.textContent('#exinfo .exenun'), /GI, GF y DF exclusivamente por el método de las secciones/);
+      await p.uncheck('#ocultar1'); await fotograma();
+    }
+    // la carga de un examen se puede deshacer (no borra sin remedio el trabajo anterior)
+    await cargar(3);
+    const antes = JSON.stringify(await estado());
+    await cargar(Number(ex[0][0][0]));
+    await p.uncheck('#ocultar1'); await fotograma();
+    await p.click('#undo'); await fotograma();
+    assert.strictEqual(JSON.stringify(await estado()), antes, 'deshacer recupera la estructura anterior');
+  });
+
+  await prueba('secciones: alcance explicado y aviso cuando no hay ningún corte válido de tres barras', async () => {
+    await p.click('.metsel [data-metodo="secciones"]'); await fotograma();
+    assert.match(await p.textContent('#secciones .sc-alcance'), /solo resuelve cortes de exactamente tres barras/);
+    assert.strictEqual(await p.$('#secciones .sc-sincorte'), null, 'Warren admite cortes');
+    await cargar(0);
+    assert.match(await p.textContent('#secciones .sc-sincorte'), /no admite ningún corte válido de tres barras/);
+    await cargar(3);
+    await p.click('.metsel [data-metodo="nudos"]'); await fotograma();
   });
 
   // ---------- v1.0: La teoría en una página ----------
@@ -1828,6 +1922,335 @@ const fallos = [];
     assert.ok(antes.oc && antes.met === 'secciones');
     await p.uncheck('#ocultar'); await fotograma();
     await cargar(3);
+  });
+
+  // ---------- idiomas: castellano, galego, English ----------
+  await prueba('idioma al abrir: ?lang, después la elección guardada, después el navegador y, si no, inglés', async () => {
+    const abrir = async (locale, url, guardado) => {
+      const q = await navegador.newPage({ locale });
+      if (guardado) { await q.goto(URL); await q.evaluate((g) => localStorage.setItem('articuladas-idioma', g), guardado); }
+      await q.goto(url); await q.waitForTimeout(200);
+      const r = await q.evaluate(() => ({ lang: document.documentElement.lang, h1: document.querySelector('h1').textContent, boton: document.querySelector('#lsw [aria-pressed="true"]').dataset.lang }));
+      await q.close();
+      return r;
+    };
+    let r = await abrir('gl-ES', URL);
+    assert.deepStrictEqual([r.lang, r.boton], ['gl', 'gl']);
+    assert.match(r.h1, /Estruturas articuladas planas/);
+    r = await abrir('fr-FR', URL);
+    assert.deepStrictEqual([r.lang, r.boton], ['en', 'en'], 'idioma no admitido: inglés');
+    assert.match(r.h1, /Plane pin-jointed structures/);
+    r = await abrir('es-ES', URL + '?lang=en');
+    assert.strictEqual(r.lang, 'en', '?lang manda sobre el navegador');
+    r = await abrir('es-ES', URL, 'gl');
+    assert.strictEqual(r.lang, 'gl', 'la elección guardada manda sobre el navegador');
+    r = await abrir('es-ES', URL + '?lang=en', 'gl');
+    assert.strictEqual(r.lang, 'en', '?lang manda sobre la elección guardada');
+  });
+
+  await prueba('cambiar de idioma a mitad de la resolución conserva estructura, método, corte, parte, orden y resultados ocultos', async () => {
+    await cargar(3);
+    await metodo('ambos');
+    for (const b of ['BC', 'EF', 'BF']) await barraCorte(b);
+    await p.click('#secciones .scparte button[aria-pressed="false"]'); await fotograma();
+    await p.locator('#nudos .nd-paso').nth(1).locator('.nd-chip').first().click(); await fotograma();
+    await p.check('#ocultar3'); await fotograma();
+    await p.click('#secciones #sc-paso-0 .eq.res .rv'); await fotograma();
+    const foto = () => p.evaluate(() => ({
+      estado: JSON.stringify(EA.app.doc.estado),
+      metodo: document.querySelector('.metsel [aria-pressed="true"]').dataset.metodo,
+      corte: [...document.querySelectorAll('#secciones g.sc-b.on')].map((g) => g.dataset.corte).join(),
+      parte: [...document.querySelectorAll('#secciones .scparte button')].findIndex((b) => b.getAttribute('aria-pressed') === 'true'),
+      orden: [...document.querySelectorAll('#nudos .nd-paso')].map((d) => d.dataset.nudo).join(),
+      ocultar: [...document.querySelectorAll('.ocultar-chk')].map((c) => c.checked).join(),
+      visto0: getComputedStyle(document.querySelector('#secciones #sc-paso-0 .eq.res .rv')).filter,
+      visto1: getComputedStyle(document.querySelector('#secciones #sc-paso-1 .eq.res .rv')).filter,
+      pasos: document.querySelectorAll('#secciones .sc-paso').length,
+      valores: [...document.querySelectorAll('#res td.num, #res td')].map((td) => td.textContent).filter((t) => /\d[.,]\d\d/.test(t)).map((t) => t.replace(',', '.')).join('|')
+    }));
+    const antes = await foto();
+    assert.ok(antes.valores.length > 0 && antes.pasos === 3 && antes.visto1 !== 'none' && antes.visto0 === 'none', JSON.stringify(antes));
+    for (const l of ['en', 'gl', 'es']) {
+      await p.click(`#lsw button[data-lang="${l}"]`); await fotograma();
+      assert.strictEqual(await p.evaluate(() => document.documentElement.lang), l);
+      assert.deepStrictEqual(await foto(), antes, `al pasar a ${l}`);
+      const txt = await p.textContent('#res');
+      if (l === 'en') {
+        assert.match(await p.textContent('h1'), /Plane pin-jointed structures/);
+        assert.match(txt, /\d\.\d\d/); assert.doesNotMatch(txt, /\d,\d\d/, 'punto decimal en inglés');
+        assert.doesNotMatch(await p.textContent('#secciones'), /Corte por|momentos respecto a/);
+      } else {
+        assert.match(txt, /\d,\d\d/); assert.doesNotMatch(txt, /\d\.\d\d/, 'coma decimal');
+      }
+    }
+    assert.match(await p.textContent('h1'), /Estructuras articuladas planas/);
+    await p.uncheck('#ocultar3'); await fotograma();
+    await p.click('#ndauto'); await fotograma();
+    await cargar(3);
+  });
+
+  // ---------- Mis estructuras, exportar e importar (como en la aplicación de inercias) ----------
+  const fs = require('fs');
+  const exportar = async (x) => {
+    await p.click('#msexp');
+    const [d] = await Promise.all([p.waitForEvent('download'), p.click(`#msmenu [data-x="${x}"]`)]);
+    const b = fs.readFileSync(await d.path());
+    return { nombre: d.suggestedFilename(), texto: b.toString('utf8'), bytes: b };
+  };
+  const importar = async (nombre, contenido) => {
+    await p.setInputFiles('#msimp', { name: nombre, mimeType: /\.svg$/.test(nombre) ? 'image/svg+xml' : 'application/json', buffer: Buffer.from(contenido) });
+    await p.waitForTimeout(150); await fotograma();
+  };
+  const idioma = async (l) => { await p.click(`#lsw button[data-lang="${l}"]`); await fotograma(); };
+  const nota = () => p.textContent('#bmsg');
+  const guardadas = () => p.evaluate(() => JSON.parse(localStorage.getItem('articuladas.estructuras.v1') || '[]'));
+  // estructura con apoyo inclinado, carga en ejes locales, nudo con candado y cota bloqueada
+  const prepararCompleta = async () => {
+    await cargar(11);   // examen de 2015: apoyo móvil inclinado y carga perpendicular al cordón
+    await p.evaluate(() => {
+      const M = EA.Modelo, d = EA.app.doc;
+      d.aplicar((e) => {
+        const c = e.cargas[0], b = e.barras.find((x) => x.a === c.nudo || x.b === c.nudo);
+        M.referirA(e, c.id, b.id);
+        M.alternarBloqueoNudo(e, e.nudos[0].id);
+        const cx = M.cadenaCotas(e, 'x');
+        M.alternarCandadoCota(e, 'x', cx[1].rep, cx[2].rep);
+      });
+      EA.app.actualizar(false);
+    });
+    await fotograma();
+  };
+
+  await prueba('mis estructuras: guardar, «Guardado ✓», sobrescribir con confirmación, abrir y borrar con confirmación', async () => {
+    await p.evaluate(() => localStorage.removeItem('articuladas.estructuras.v1'));
+    await cargar(3);
+    await p.fill('#msname', '');
+    await p.click('#mssave');
+    assert.match(await nota(), /Escribe un nombre/);
+    await p.fill('#msname', 'Warren de prueba');
+    await p.click('#mssave'); await fotograma();
+    assert.strictEqual((await guardadas()).length, 1);
+    assert.match(await p.textContent('#mssave'), /Guardado ✓/);
+    assert.ok(await p.isDisabled('#mssave'));
+    assert.ok(await p.isVisible('#msdel'), 'papelera de la estructura abierta');
+    assert.ok(await p.$eval('#ejemplo', (s) => [...s.options].some((o) => /Warren de prueba · 7 nudos, 11 barras/.test(o.textContent))), 'aparece en «Mis estructuras» del selector');
+    // un cambio: vuelve «Guardar»; con el mismo nombre pide confirmación
+    await p.evaluate(() => { EA.app.doc.aplicar((e) => { e.cargas[0].P = 7; }); EA.app.actualizar(false); });
+    await fotograma();
+    assert.match(await p.textContent('#mssave'), /^Guardar$/);
+    await p.click('#mssave'); await fotograma();
+    assert.ok(await p.isVisible('#mscf'), '¿Sobrescribir?');
+    assert.match(await nota(), /Ya existe una estructura llamada «Warren de prueba»/);
+    await p.click('#msno'); await fotograma();
+    assert.strictEqual((await guardadas())[0].estructura.cargas[0].P, 5, 'No: no se sobrescribe');
+    await p.click('#mssave'); await p.click('#msyes'); await fotograma();
+    assert.strictEqual((await guardadas())[0].estructura.cargas[0].P, 7, 'Sí: se sobrescribe');
+    // abrir desde el selector: la misma estructura, y se puede deshacer
+    const guardada = (await guardadas())[0].estructura;
+    await cargar(0);
+    const antes = await estado();
+    await p.selectOption('#ejemplo', 'u:0'); await fotograma();
+    const e = await estado();
+    assert.deepStrictEqual({ nudos: e.nudos, barras: e.barras, apoyos: e.apoyos, cargas: e.cargas }, { nudos: guardada.nudos, barras: guardada.barras, apoyos: guardada.apoyos, cargas: guardada.cargas });
+    assert.strictEqual(await p.inputValue('#msname'), 'Warren de prueba');
+    assert.match(await nota(), /Abierta «Warren de prueba»/);
+    await p.click('#undo'); await fotograma();
+    assert.deepStrictEqual((await estado()).nudos, antes.nudos, 'abrir se deshace');
+    await p.click('#redo'); await fotograma();
+    // borrar: pide confirmación; la estructura sigue en el editor
+    await p.click('#msdel'); await fotograma();
+    assert.ok(await p.isVisible('#msdcf'));
+    await p.click('#msdno'); await fotograma();
+    assert.strictEqual((await guardadas()).length, 1);
+    await p.click('#msdel'); await p.click('#msdyes'); await fotograma();
+    assert.strictEqual((await guardadas()).length, 0);
+    assert.strictEqual((await estado()).nudos.length, 7, 'la estructura sigue en el editor');
+    assert.match(await nota(), /Borrada «Warren de prueba»/);
+  });
+
+  await prueba('JSON de la estructura actual: ida y vuelta entre idiomas con apoyo inclinado, carga local, candados, método, corte, parte y orden', async () => {
+    await prepararCompleta();
+    await metodo('ambos');
+    const nb = await p.evaluate(() => { const e = EA.app.doc.estado, M = EA.Modelo; return e.barras.map((b) => [b.id, M.nombreBarra(e, b)]); });
+    const corteIds = ['IJ', 'IK', 'HJ'].map((n) => (nb.find(([, m]) => m === n || m === n.split('').reverse().join('')) || [])[0]).filter(Boolean);
+    for (const id of corteIds) { await p.evaluate((i) => document.querySelector(`#secciones [data-corte="${i}"]`).dispatchEvent(new MouseEvent('click', { bubbles: true })), id); await fotograma(); }
+    await p.click('#secciones .scparte button[aria-pressed="false"]').catch(() => {}); await fotograma();
+    const ej0 = await p.evaluate(() => EA.app.ejercicioActual());
+    const e0 = await estado();
+    assert.ok(e0.cargas[0].refBarra && e0.nudos[0].bloqueado && e0.bloqueos.length, 'preparada');
+    await p.fill('#msname', 'Examen 2015 con candados');
+    const f = await exportar('one');
+    assert.strictEqual(f.nombre, 'Examen_2015_con_candados.json');
+    const o = JSON.parse(f.texto);
+    assert.strictEqual(o.app, 'estructuras-articuladas'); assert.strictEqual(o.v, 1);
+    assert.strictEqual(o.unidades.longitud, 'm'); assert.strictEqual(o.unidades.fuerza, 'kN');
+    assert.strictEqual(o.ejercicio.ejemplo, 'Examen de 2015');
+    // otro idioma, otra estructura y vuelta a abrir el archivo
+    await idioma('en');
+    await cargar(0);
+    await importar(f.nombre, f.texto);
+    assert.deepStrictEqual(await estado(), e0, 'el modelo es el mismo');
+    assert.deepStrictEqual(await p.evaluate(() => EA.app.ejercicioActual()), ej0, 'método, corte, parte, orden y ejemplo de origen');
+    assert.match(await p.textContent('#exinfo'), /2015 exam/, 'se reconoce el examen de origen');
+    assert.match(await nota(), /Examen 2015 con candados/);
+    await idioma('es');
+    await p.click('#secciones #scnuevo').catch(() => {});
+    await metodo('nudos');
+  });
+
+  await prueba('SVG de la estructura actual: mm a escala 1:100, capas y metadatos; se vuelve a abrir igual', async () => {
+    await prepararCompleta();
+    const e0 = await estado();
+    await p.fill('#msname', 'Cercha SVG');
+    const f = await exportar('svg');
+    assert.strictEqual(f.nombre, 'Cercha_SVG.svg');
+    assert.match(f.texto, /<svg[^>]+width="[\d.]+mm" height="[\d.]+mm"/);
+    assert.match(f.texto, /data-escala="1:100"/);
+    ['barras', 'nudos', 'apoyos', 'cargas', 'cotas', 'rotulos'].forEach((c) => assert.match(f.texto, new RegExp(`<g id="${c}" inkscape:groupmode="layer"`), c));
+    assert.match(f.texto, /<metadata id="estructuras-articuladas">/);
+    // 1 m = 10 mm: la luz de 10 m mide 100 mm entre los nudos extremos
+    const xs = [...f.texto.matchAll(/<circle id="nudo-[A-Z]+" cx="([\d.]+)"/g)].map((m) => Number(m[1]));
+    assert.ok(Math.abs(Math.max(...xs) - Math.min(...xs) - 100) < 1e-6, 'escala 1:100');
+    await idioma('gl');
+    await cargar(0);
+    await importar(f.nombre, f.texto);
+    assert.deepStrictEqual(await estado(), e0);
+    await idioma('es');
+  });
+
+  await prueba('copia de seguridad: se restaura sin sobrescribir («nombre (2)») y sin repetir lo idéntico', async () => {
+    await p.evaluate(() => localStorage.removeItem('articuladas.estructuras.v1'));
+    await cargar(3); await p.fill('#msname', 'Uno'); await p.click('#mssave');
+    await cargar(4); await p.fill('#msname', 'Dos'); await p.click('#mssave');
+    await fotograma();
+    const f = await exportar('json');
+    assert.strictEqual(f.nombre, 'mis-estructuras-articuladas.json');
+    const o = JSON.parse(f.texto);
+    assert.deepStrictEqual(o.estructuras.map((x) => x.name), ['Uno', 'Dos']);
+    // «Uno» cambia en el navegador: al restaurar, la de la copia entra como «Uno (2)»; «Dos» es idéntica y se salta
+    await p.selectOption('#ejemplo', 'u:0'); await fotograma();
+    await p.evaluate(() => { EA.app.doc.aplicar((e) => { e.cargas[0].P = 9; }); EA.app.actualizar(false); });
+    await p.click('#mssave'); await p.click('#msyes'); await fotograma();
+    const antes = await estado();
+    await importar(f.nombre, f.texto);
+    assert.deepStrictEqual((await guardadas()).map((x) => x.name), ['Uno', 'Dos', 'Uno (2)']);
+    assert.match(await nota(), /1 estructura añadida/);
+    assert.deepStrictEqual(await estado(), antes, 'restaurar la copia no cambia el editor');
+    await importar(f.nombre, f.texto);
+    assert.match(await nota(), /No había estructuras nuevas/);
+  });
+
+  await prueba('importar: archivos no válidos, incompletos, de otra versión o de la aplicación de inercias no cambian nada', async () => {
+    await cargar(3);
+    const antes = await estado(), lista = await guardadas();
+    const casos = [
+      ['roto.json', '{"app":"estructuras-articuladas",', /No se ha podido leer/],
+      ['futuro.json', JSON.stringify({ app: 'estructuras-articuladas', v: 9, estructura: {} }), /versión más moderna/],
+      ['inercia.json', JSON.stringify({ app: 'ejes-principales-inercia', v: 1, BP: [{ t: 'rect', d: { b: 10, h: 20 } }] }), /momentos de inercia/],
+      ['incompleta.json', JSON.stringify({ app: 'estructuras-articuladas', v: 1, estructura: { nudos: [{ id: 'n1', nombre: 'A', x: 0, y: 0 }], barras: [{ id: 'b1', a: 'n1', b: 'n9' }], apoyos: [], cargas: [] } }), /barra con datos no válidos/],
+      ['otra.json', JSON.stringify({ hola: 1 }), /No se ha podido leer/],
+      ['roto.svg', '<svg xmlns="http://www.w3.org/2000/svg"><line', /SVG no es válido/]
+    ];
+    for (const [n, t, re] of casos) {
+      await importar(n, t);
+      assert.match(await nota(), re, n);
+      assert.ok(await p.evaluate(() => document.getElementById('bmsg').classList.contains('err')), n);
+      assert.deepStrictEqual(await estado(), antes, n);
+      assert.deepStrictEqual(await guardadas(), lista, n);
+    }
+  });
+
+  await prueba('SVG de otro programa: vista previa con la escala, sin flechas, textos ni cotas como barras; cancelar no cambia nada', async () => {
+    await cargar(3);
+    const antes = await estado();
+    // cercha de 3 recuadros dibujada en mm (escala 1:100), con una carga (flecha), un texto y una cota discontinua
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200mm" height="100mm" viewBox="0 0 200 100">
+      <style>.b{fill:none;stroke:#000;stroke-width:.5}</style>
+      <g id="estructura"><polyline class="b" points="20,80 60,80 100,80 140,80"/><line class="b" x1="20" y1="80" x2="60" y2="40"/><line class="b" x1="60" y1="40" x2="100" y2="40"/>
+      <line class="b" x1="100" y1="40" x2="140" y2="80"/><line class="b" x1="60" y1="40" x2="60" y2="80"/><line class="b" x1="100" y1="40" x2="100" y2="80"/><path class="b" d="M60 80 L100 40"/></g>
+      <line x1="80" y1="10" x2="80" y2="35" stroke="#000" marker-end="url(#m)"/><path d="M80 40 L77 33 L83 33 Z" fill="#000"/>
+      <text x="85" y="20">P = 10 kN</text><line x1="20" y1="92" x2="140" y2="92" stroke="#000" stroke-dasharray="2 1"/>
+      <path d="M20 80 C 40 95, 60 95, 80 80" fill="none" stroke="#000"/></svg>`;
+    await importar('cercha-cad.svg', svg);
+    assert.ok(await p.isVisible('#svgdlg'), 'vista previa');
+    assert.strictEqual(await p.inputValue('#svgesc'), '100');
+    const info = await p.textContent('#svginfo');
+    assert.match(info, /6 nudos y 9 barras/, info);
+    assert.match(info, /12,00 × 4,00 m/);
+    assert.match(info, /no tiene apoyos ni cargas/);
+    assert.match(info, /1 texto,.*1 flecha,.*1 figura rellena.*1 trazo discontinuo.*1 curva o arco/, info);
+    // otra escala cambia la medida; a 1:10 los nudos quedan demasiado cerca y no se puede aceptar
+    await p.selectOption('#svgesc', '50'); await fotograma();
+    assert.match(await p.textContent('#svginfo'), /6,00 × 2,00 m/);
+    await p.selectOption('#svgesc', '10'); await fotograma();
+    assert.match(await p.textContent('#svgerr'), /a menos de 0,50 m/);
+    assert.ok(await p.isDisabled('#svggo'));
+    await p.click('#svgno'); await fotograma();
+    assert.ok(!(await p.isVisible('#svgdlg')));
+    assert.deepStrictEqual(await estado(), antes, 'cancelar no cambia nada');
+    // aceptar a 1:100
+    await importar('cercha-cad.svg', svg);
+    await p.click('#svggo'); await fotograma();
+    const e = await estado();
+    assert.strictEqual(e.nudos.length, 6); assert.strictEqual(e.barras.length, 9);
+    assert.strictEqual(e.apoyos.length, 0); assert.strictEqual(e.cargas.length, 0);
+    assert.match(await nota(), /Añade los apoyos y las cargas/);
+    await p.click('#undo'); await fotograma();
+    assert.deepStrictEqual(await estado(), antes, 'se deshace');
+  });
+
+  // ---------- Ejercicio · PDF ----------
+  const pdf = async (marcar) => {
+    await p.click('#msexp'); await p.click('#msmenu [data-x="pdf"]'); await fotograma();
+    if (marcar) for (const [k, v] of Object.entries(marcar)) { if (v) await p.check(`#pdfdlg [data-pb="${k}"]`); else await p.uncheck(`#pdfdlg [data-pb="${k}"]`); }
+    const [d] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }), p.click('#pdfgo')]);
+    const b = fs.readFileSync(await d.path());
+    return { nombre: d.suggestedFilename(), bytes: b, datos: await p.evaluate(() => { const c = EA.app.ultimaCaptura; return { R: !!c.R, N: !!c.N, S: !!c.S, T: !!c.T, textos: c.figEnunciado.ops.filter((q) => q.t === 't').map((q) => q.s), paginas: EA.app.ultimoPDF.paginas }; }) };
+  };
+  const paginasPDF = (b) => (b.toString('latin1').match(/\/Type \/Page /g) || []).length;
+
+  await prueba('PDF: el enunciado se descarga solo y no revela resultados; en modo oculto ningún apartado va marcado', async () => {
+    await cargar(12);   // examen de 2025: se abre con los resultados ocultos
+    await p.fill('#msname', '');   // sin nombre propio: el PDF toma el del examen
+    assert.ok(await p.isChecked('#ocultar'));
+    await p.click('#msexp'); await p.click('#msmenu [data-x="pdf"]'); await fotograma();
+    assert.deepStrictEqual(await p.$$eval('#pdfdlg [data-pb]', (l) => l.map((c) => c.checked)), [false, false, false, false], 'en modo oculto hay que elegir expresamente');
+    assert.match(await p.textContent('#pdfon'), /Ocultar resultados/);
+    assert.ok(await p.isDisabled('#pdfdlg [data-pb="S"]'), 'sin corte elegido no hay método de las secciones');
+    assert.match(await p.textContent('#pdfon'), /elige antes en el apartado 3/);
+    await p.click('#pdfno');
+    const r = await pdf();
+    assert.ok(r.bytes.slice(0, 5).toString() === '%PDF-');
+    assert.match(r.nombre, /^ejercicio_Examen_de_2025_enunciado\.pdf$/);
+    assert.deepStrictEqual([r.datos.R, r.datos.N, r.datos.S, r.datos.T], [false, false, false, false]);
+    assert.strictEqual(paginasPDF(r.bytes), 1);
+    // en el esquema del enunciado solo hay nudos, cargas y cotas: ningún axil ni reacción
+    assert.ok(!r.datos.textos.some((t) => /^[+−]\d|R[ₓᵧ]|R[A-K]/.test(t)), r.datos.textos.join(' '));
+    assert.ok(r.datos.textos.some((t) => /P₁ = 10 kN/.test(t)));
+    const txt = r.bytes.toString('latin1');
+    assert.ok(/FontFile2/.test(txt) && !/DCTDecode/.test(txt), 'tipografía incrustada y figuras vectoriales (sin imágenes)');
+    await p.uncheck('#ocultar'); await fotograma();
+  });
+
+  await prueba('PDF: solución completa de la Warren con el corte elegido, en inglés y desde el modo oscuro', async () => {
+    await p.emulateMedia({ colorScheme: 'dark' });
+    await cargar(3);
+    await p.fill('#msname', '');
+    await metodo('ambos');
+    for (const b of ['BC', 'EF', 'BF']) await barraCorte(b);
+    await idioma('en');
+    const r = await pdf({ R: true, N: true, S: true, T: true });
+    assert.deepStrictEqual([r.datos.R, r.datos.N, r.datos.S, r.datos.T], [true, true, true, true]);
+    assert.ok(r.datos.paginas >= 5, 'varias páginas: ' + r.datos.paginas);
+    assert.strictEqual(paginasPDF(r.bytes), r.datos.paginas);
+    assert.match(await nota(), /pages/);
+    // los trazos del enunciado salen con los colores del tema claro (tinta oscura sobre el papel)
+    const oscuros = await p.evaluate(() => EA.app.ultimaCaptura.figEnunciado.ops.filter((q) => q.t === 'p' && q.stroke).every((q) => q.stroke.reduce((a, v) => a + v, 0) < 2.4));
+    assert.ok(oscuros, 'trazos legibles sobre papel blanco');
+    await idioma('es');
+    await p.emulateMedia({ colorScheme: 'light' });
+    await metodo('nudos');
+    if (await p.isChecked('#ocultar')) { await p.uncheck('#ocultar'); await fotograma(); }
   });
 
   await prueba('sin errores de JavaScript', async () => {

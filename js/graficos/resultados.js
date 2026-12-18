@@ -17,6 +17,9 @@
    ===================================================================== */
 (function (raiz) {
   'use strict';
+  // Textos en el idioma elegido (js/i18n.js); sin ese módulo, en castellano.
+  const _t = (s, ...a) => (raiz.EA && raiz.EA.I18n ? raiz.EA.I18n.t(s, ...a) : (a.length ? String(s).replace(/\{(\d+)\}/g, (m, i) => (a[i] != null ? a[i] : m)) : s));
+  const _dec = () => (raiz.EA && raiz.EA.I18n ? raiz.EA.I18n.dec() : ',');
 
   const M = raiz.EA.Modelo || require('../editor/modelo.js');
   const S = raiz.EA.Svg || require('./svg.js');
@@ -25,12 +28,12 @@
   const GROSOR_MIN = 2.5;   // px: barra con el menor esfuerzo no nulo (o nula)
   const GROSOR_MAX = 13;    // px: barra con el mayor |N|
   const MARCA = { traccion: '⊕', compresion: '⊖', nulo: '0' };
-  const ESTADO = { traccion: 'Tracción', compresion: 'Compresión', nulo: 'Nula' };
+  const ESTADO = { traccion: _t('Tracción'), compresion: _t('Compresión'), nulo: _t('Nula') };
 
   // Axil con signo y dos decimales. Un esfuerzo no nulo que con dos decimales
   // se vería 0,00 se escribe con las cifras necesarias (nunca «0,00»).
   function fmtN(v, estado) {
-    if (estado === 'nulo' || v === 0) return '0,00';
+    if (estado === 'nulo' || v === 0) return S.num(0);
     const a = Math.abs(v);
     let t;
     if (a >= 0.005) t = S.num(a);   // mismo redondeo que el resto de la aplicación
@@ -39,7 +42,7 @@
       const [m, ex] = a.toExponential(1).split('e');
       t = `${m}·10${String(Number(ex)).replace('-', '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])}`;
     }
-    return (v > 0 ? '+' : '−') + t.replace('.', ',');
+    return (v > 0 ? '+' : '−') + t.replace('.', _dec());
   }
 
   // Valor sin signo con dos decimales (para módulos de reacciones).
@@ -95,8 +98,8 @@
     });
     const omitidas = ed._omitidas || [];
     if (omitidas.length) {
-      let t = `Sin sitio a esta escala: ${omitidas.join(', ')}. Amplía (+), pulsa la barra o mira la tabla.`;
-      if (t.length * 6.4 > ed.W - 16) t = `${omitidas.length} valores sin sitio. Amplía (+) o mira la tabla.`;
+      let t = _t('Sin sitio a esta escala: {0}. Amplía (+), pulsa la barra o mira la tabla.', omitidas.join(', '));
+      if (t.length * 6.4 > ed.W - 16) t = _t('{0} valores sin sitio. Amplía (+) o mira la tabla.', omitidas.length);
       g += `<text x="8" y="${r2(ed.H - 8)}" class="nota-res">${S.esc(t)}</text>`;
     }
     return g + '</g>';
@@ -204,12 +207,12 @@
     if (!op.mostrar) return '';
     const it = [];
     if (op.colores) {
-      it.push('<span class="lg-i"><svg viewBox="0 0 34 12" aria-hidden="true"><line x1="2" y1="6" x2="32" y2="6" class="lg-b est-traccion"/></svg>Tracción (N &gt; 0)</span>');
-      it.push('<span class="lg-i"><svg viewBox="0 0 34 12" aria-hidden="true"><line x1="2" y1="6" x2="32" y2="6" class="lg-b est-compresion"/></svg>Compresión (N &lt; 0)</span>');
-      it.push('<span class="lg-i"><svg viewBox="0 0 34 16" aria-hidden="true"><line x1="2" y1="8" x2="32" y2="8" class="lg-b est-nulo"/><line x1="12" y1="2" x2="18" y2="14" class="nula-marca"/><line x1="18" y1="2" x2="24" y2="14" class="nula-marca"/></svg>Nula (N = 0)</span>');
+      it.push('<span class="lg-i"><svg viewBox="0 0 34 12" aria-hidden="true"><line x1="2" y1="6" x2="32" y2="6" class="lg-b est-traccion"/></svg>' + _t('Tracción (N &gt; 0)') + '</span>');
+      it.push('<span class="lg-i"><svg viewBox="0 0 34 12" aria-hidden="true"><line x1="2" y1="6" x2="32" y2="6" class="lg-b est-compresion"/></svg>' + _t('Compresión (N &lt; 0)') + '</span>');
+      it.push('<span class="lg-i"><svg viewBox="0 0 34 16" aria-hidden="true"><line x1="2" y1="8" x2="32" y2="8" class="lg-b est-nulo"/><line x1="12" y1="2" x2="18" y2="14" class="nula-marca"/><line x1="18" y1="2" x2="24" y2="14" class="nula-marca"/></svg>' + _t('Nula (N = 0)') + '</span>');
     }
-    if (op.grosor) it.push('<span class="lg-i">Grosor proporcional a |N| (no a la sección)</span>');
-    it.push('<span class="lg-i"><svg viewBox="0 0 34 12" aria-hidden="true"><line x1="2" y1="6" x2="24" y2="6" class="reac"/><path d="M32 6L23 2.5L23 9.5Z" class="reac punta"/></svg>Reacción, en su sentido real</span>');
+    if (op.grosor) it.push(_t('<span class="lg-i">Grosor proporcional a |N| (no a la sección)</span>'));
+    it.push(_t('<span class="lg-i"><svg viewBox="0 0 34 12" aria-hidden="true"><line x1="2" y1="6" x2="24" y2="6" class="reac"/><path d="M32 6L23 2.5L23 9.5Z" class="reac punta"/></svg>Reacción, en su sentido real</span>'));
     return it.join('');
   }
 
@@ -217,7 +220,7 @@
   // Tabla compacta de esfuerzos (filas que se pueden pulsar).
   function tabla(r, seleccion) {
     const filas = r.barras.map((x) => `<tr data-barra="${x.id}" tabindex="0" class="${x.id === seleccion ? 'sel' : ''}"><td>${S.esc(x.nombre)}</td><td class="v"><span class="rv">${fmtN(x.N, x.estado)}</span></td><td class="est-t est-${x.estado}"><span class="rv"><span aria-hidden="true">${MARCA[x.estado]}</span> ${ESTADO[x.estado]}</span></td></tr>`).join('');
-    return `<table class="tab tabn"><thead><tr><th>Barra</th><th class="v">N (kN)</th><th>Estado</th></tr></thead><tbody>${filas}</tbody></table>`;
+    return `<table class="tab tabn"><thead><tr><th>${_t('Barra')}</th><th class="v">N (kN)</th><th>${_t('Estado')}</th></tr></thead><tbody>${filas}</tbody></table>`;
   }
 
   // ---------------------------------------------------------------------
@@ -249,12 +252,12 @@
     let h = '';
     // componentes de las cargas
     if (D.cargas.length) {
-      h += '<p class="eqn">Componentes de las cargas (x →, y ↑): ' + D.cargas.map((f) =>
-        `${S.subindice(f.nombre)} en ${S.esc(f.nudo)}: F<sub>x</sub> = ${S.num(f.fx)}, F<sub>y</sub> = ${S.num(f.fy)} kN`).join(' · ') + '.</p>';
-    } else h += '<p class="eqn">No hay cargas: todas las reacciones son nulas.</p>';
+      h += _t('<p class="eqn">Componentes de las cargas (x →, y ↑): ') + D.cargas.map((f) =>
+        _t('{0} en {1}: F<sub>x</sub> = {2}, F<sub>y</sub> = {3} kN', S.subindice(f.nombre), S.esc(f.nudo), S.num(f.fx), S.num(f.fy))).join(' · ') + '.</p>';
+    } else h += _t('<p class="eqn">No hay cargas: todas las reacciones son nulas.</p>');
     if (p.metodo === 'cuerpos') return h + (raiz.EA.CuerposG || require('./cuerpos.js')).html(e, r, p, { esquema, doble, linea });
     if (p.metodo === 'conjunto') {
-      h += `<p class="eqn"><b>Las reacciones no se pueden obtener solo con el equilibrio global:</b> hay r = ${p.r} reacciones y solo tres ecuaciones (ΣF<sub>x</sub>, ΣF<sub>y</sub>, ΣM). Se obtienen resolviendo a la vez el equilibrio de todos los nudos. Con sus valores, el equilibrio global se cumple:</p>`;
+      h += _t('<p class="eqn"><b>Las reacciones no se pueden obtener solo con el equilibrio global:</b> hay r = {0} reacciones y solo tres ecuaciones (ΣF<sub>x</sub>, ΣF<sub>y</sub>, ΣM). Se obtienen resolviendo a la vez el equilibrio de todos los nudos. Con sus valores, el equilibrio global se cumple:</p>', p.r);
       p.comprobacion.forEach((eq) => {
         h += linea(eq, null, true) + linea(eq, 'num', false);
       });
@@ -271,11 +274,11 @@
       return `<div class="paso conesq"><div class="pasot">${txt}</div><figure class="pasof">${f}</figure></div>`;
     };
     if (p.metodo === 'rotulas') {
-      const y = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : l[0]);
-      h += `<p class="eqn"><b>Hay r = ${p.r} reacciones y solo tres ecuaciones de equilibrio global.</b> Como en los pórticos triarticulados, la estructura se separa por ${p.rotulas.length > 1 ? 'sus rótulas' : 'su rótula'}: ` +
-        p.rotulas.map((x) => `en ${S.esc(x.rotula)} se unen las partes ${y(x.partes.map(S.esc))}, que solo están unidas en ese nudo`).join('; ') +
-        '. Cada parte es un sólido libre al que la otra solo transmite una fuerza que pasa por la rótula: el momento en la rótula de las fuerzas de una parte es nulo, y eso da las ecuaciones que faltan. En el esquema de cada una, la otra parte va a trazos.</p>';
-      if (p.notaCuerpos) h += `<p class="eqn nd-aviso">Esta estructura tiene más de una articulación interior, pero no se presenta separada en cuerpos con sus fuerzas de enlace porque ${S.esc(p.notaCuerpos)}. Se usa el procedimiento general con las rótulas.</p>`;
+      const y = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + _t(' y ') + l[l.length - 1] : l[0]);
+      h += _t('<p class="eqn"><b>Hay r = {0} reacciones y solo tres ecuaciones de equilibrio global.</b> Como en los pórticos triarticulados, la estructura se separa por {1}: ', p.r, p.rotulas.length > 1 ? _t('sus rótulas') : _t('su rótula')) +
+        p.rotulas.map((x) => _t('en {0} se unen las partes {1}, que solo están unidas en ese nudo', S.esc(x.rotula), y(x.partes.map(S.esc)))).join('; ') +
+        _t('. Cada parte es un sólido libre al que la otra solo transmite una fuerza que pasa por la rótula: el momento en la rótula de las fuerzas de una parte es nulo, y eso da las ecuaciones que faltan. En el esquema de cada una, la otra parte va a trazos.</p>');
+      if (p.notaCuerpos) h += _t('<p class="eqn nd-aviso">Esta estructura tiene más de una articulación interior, pero no se presenta separada en cuerpos con sus fuerzas de enlace porque {0}. Se usa el procedimiento general con las rótulas.</p>', S.esc(p.notaCuerpos));
     }
     p.pasos.forEach((s) => {
       let t = `<h4>${s.titulo}</h4><p class="eqn">${s.nota}</p>${linea(s.ec, null, true)}`;
@@ -285,7 +288,7 @@
       h += conEsquema(t + resueltas(s.resueltas), s);
     });
     if (p.juntas) {
-      let t = '<h4>Ecuaciones con más de una incógnita</h4><p class="eqn">Ninguna de estas ecuaciones tiene una sola incógnita: se resuelven juntas.</p>';
+      let t = _t('<h4>Ecuaciones con más de una incógnita</h4><p class="eqn">Ninguna de estas ecuaciones tiene una sola incógnita: se resuelven juntas.</p>');
       p.juntas.ecuaciones.forEach((eq) => { t += linea(eq, null, true); });
       h += conEsquema(t + resueltas(p.juntas.resueltas), p.juntas);
     }
@@ -293,7 +296,7 @@
     const c = p.comprobacion;
     const ok = Math.abs(c.suma) <= 1e-6 * Math.max(1, ...c.terminos.map((t) => Math.abs(t.inc ? t.coef * t.inc.valor : t.valor)));
     const todas = new Set(p.reacciones.map((u) => u.j));
-    h += conEsquema(`<h4>Comprobación: ΣM<sub>${S.esc(p.puntoComprobacion)}</sub> = 0</h4><p class="eqn">Con todas las reacciones ya calculadas (con su signo), la suma de momentos respecto a otro punto también es nula.</p>${linea(c, null, true)}${linea(c, 'num', false).replace(' = 0</span></div>', ` = ${S.num(c.suma)}</span> <span class="${ok ? 'okc' : 'malc'}">${ok ? '✓' : '✗'}</span></div>`)}`, { O: p.Ocomprobacion, conocidasAntes: todas });
+    h += conEsquema(_t('<h4>Comprobación: ΣM<sub>{0}</sub> = 0</h4><p class="eqn">Con todas las reacciones ya calculadas (con su signo), la suma de momentos respecto a otro punto también es nula.</p>{1}{2}', S.esc(p.puntoComprobacion), linea(c, null, true), linea(c, 'num', false).replace(' = 0</span></div>', ` = ${S.num(c.suma)}</span> <span class="${ok ? 'okc' : 'malc'}">${ok ? '✓' : '✗'}</span></div>`)), { O: p.Ocomprobacion, conocidasAntes: todas });
     return h;
   }
 
@@ -304,13 +307,13 @@
     return '<div class="rfin"><div class="rfint">' + p.reacciones.map((u) =>
       `<div class="eq"><span class="eql">${htmlR(u.nombre)} =</span> <span class="rv">${S.num(Math.abs(u.valor) <= tol ? 0 : u.valor)} kN · ${Q.sentidoReal(u, tol)}</span></div>`).join('') +
       (p.metodo === 'cuerpos' ? (raiz.EA.CuerposG || require('./cuerpos.js')).enlacesFinales(p) : '') +
-      (neg ? '<p class="eqn">Una reacción negativa tiene sentido contrario al supuesto; en los cálculos se mantiene con su signo. En el esquema y en el dibujo de la estructura cada reacción se ve con su sentido real.</p>' : '') +
+      (neg ? _t('<p class="eqn">Una reacción negativa tiene sentido contrario al supuesto; en los cálculos se mantiene con su signo. En el esquema y en el dibujo de la estructura cada reacción se ve con su sentido real.</p>') : '') +
       `</div><figure class="esqfinal rvd">${esquema(e, p, { real: true, cotas: true, valores: true, W: 1150, alto: 230 })}</figure></div>`;
   }
 
   // ---------------------------------------------------------------------
   // Criterio positivo de signos: el mismo icono que la aplicación de diagramas.
-  const CONV = '<span class="conv"><svg viewBox="0 0 74 70" width="66" height="62" role="img" aria-label="Criterio positivo de signos: hacia la derecha, hacia arriba y giro antihorario"><g style="stroke:var(--ink);stroke-width:1.8;fill:none;stroke-linecap:round"><path d="M20 64V12"/><path d="M8 50H58"/><path d="M50.3 63.3A29 29 0 0 0 42 8.3"/><circle cx="38" cy="32" r="7.5"/><path d="M34 32h8M38 28v8"/></g><g style="fill:var(--ink)"><path d="M20 4l-4.5 9h9z"/><path d="M66 50l-9-4.5v9z"/><path d="M33 8.4L41.9 3.9L42 12.7Z"/></g></svg><span class="convt">Criterio positivo<br>de signos</span></span>';
+  const CONV = _t('<span class="conv"><svg viewBox="0 0 74 70" width="66" height="62" role="img" aria-label="Criterio positivo de signos: hacia la derecha, hacia arriba y giro antihorario"><g style="stroke:var(--ink);stroke-width:1.8;fill:none;stroke-linecap:round"><path d="M20 64V12"/><path d="M8 50H58"/><path d="M50.3 63.3A29 29 0 0 0 42 8.3"/><circle cx="38" cy="32" r="7.5"/><path d="M34 32h8M38 28v8"/></g><g style="fill:var(--ink)"><path d="M20 4l-4.5 9h9z"/><path d="M66 50l-9-4.5v9z"/><path d="M33 8.4L41.9 3.9L42 12.7Z"/></g></svg><span class="convt">Criterio positivo<br>de signos</span></span>');
 
   // Punto donde se toman momentos: el monigote de la aplicación de diagramas, de pie sobre el
   // punto y mirando hacia la estructura ('r' derecha, 'l' izquierda, 'b' a los dos lados).
@@ -517,7 +520,7 @@
         const caja = ([qx, qy]) => ({ x0: qx - rc, y0: qy - rc, x1: qx + rc, y1: qy + rc });
         const pos = cand.find((c0) => libre(caja(c0))) || cand.find((c0) => { const q = caja(c0); return !cajas.some((o) => q.x0 < o.x1 && q.x1 > o.x0 && q.y0 < o.y1 && q.y1 > o.y0); }) || cand[0];
         cajas.push(caja(pos));
-        g += `<a href="#nd-paso-${q}" class="cr-ord" data-paso="${q}"><title>Paso ${q + 1}: nudo ${S.esc(n.nombre)}</title><circle cx="${r2(pos[0])}" cy="${r2(pos[1])}" r="${rc}"/><text x="${r2(pos[0])}" y="${r2(pos[1] + 4.2)}" text-anchor="middle">${q + 1}</text></a>`;
+        g += `<a href="#nd-paso-${q}" class="cr-ord" data-paso="${q}"><title>${_t('Paso {0}: nudo {1}', q + 1, S.esc(n.nombre))}</title><circle cx="${r2(pos[0])}" cy="${r2(pos[1])}" r="${rc}"/><text x="${r2(pos[0])}" y="${r2(pos[1] + 4.2)}" text-anchor="middle">${q + 1}</text></a>`;
       });
     }
     // nudo destacado (inicio elegido o elección no válida) y zonas para pulsar los nudos
@@ -536,13 +539,13 @@
       const x = op.O.P.x, dir = Math.abs(x - c.x0) < 1e-6 ? 'r' : Math.abs(x - c.x1) < 1e-6 ? 'l' : 'b';
       g += monigote(X(x), Y(op.O.P.y), dir);
     }
-    return `<svg viewBox="0 0 ${W} ${H}" class="croquis${op.real ? ' final' : ''}" role="img" aria-label="${op.real ? 'Reacciones tras el cálculo, con cotas, cargas y reacciones' : 'Esquema de la ecuación'}">${g}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" class="croquis${op.real ? ' final' : ''}" role="img" aria-label="${op.real ? _t('Reacciones tras el cálculo, con cotas, cargas y reacciones') : _t('Esquema de la ecuación')}">${g}</svg>`;
   }
 
   // Figura doble para el modo «Ocultar resultados»: el planteamiento (sin valores) se ve
   // hasta que se pulsa; después, o sin ocultar, la figura completa.
   function doble(plan, real) {
-    return `<div class="rvw"><div class="rv-plan">${plan}<p class="rv-pist">Pulsa para ver los valores de las reacciones ya calculadas.</p></div><div class="rv-real">${real}</div></div>`;
+    return _t('<div class="rvw"><div class="rv-plan">{0}<p class="rv-pist">Pulsa para ver los valores de las reacciones ya calculadas.</p></div><div class="rv-real">{1}</div></div>', plan, real);
   }
 
   // Compatibilidad: croquis con las reacciones supuestas y el primer punto de momentos.

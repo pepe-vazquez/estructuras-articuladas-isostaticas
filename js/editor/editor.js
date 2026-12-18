@@ -18,6 +18,8 @@
    ===================================================================== */
 (function (raiz) {
   'use strict';
+  // Textos en el idioma elegido (js/i18n.js); sin ese módulo, en castellano.
+  const _t = (s, ...a) => (raiz.EA && raiz.EA.I18n ? raiz.EA.I18n.t(s, ...a) : (a.length ? String(s).replace(/\{(\d+)\}/g, (m, i) => (a[i] != null ? a[i] : m)) : s));
 
   const M = raiz.EA.Modelo;
   const S = raiz.EA.Svg;
@@ -33,13 +35,13 @@
   const IMAN_BARRA = 4;       // grados: imán de la carga a la dirección de las barras del nudo
 
   const AYUDA_HERRAMIENTA = {
-    sel: 'Pulsa un elemento para editarlo. Arrastra nudos, barras, apoyos y cargas para moverlos; gira apoyos y cargas con su tirador (círculo). Ctrl+clic o Mayús+clic: seleccionar varias barras o nudos; Mayús+arrastrar el fondo: seleccionar con un rectángulo. Arrastra el fondo para desplazar la vista.',
-    nudo: 'Pulsa en el dibujo para añadir nudos; sobre una barra, la parte en dos. Esc para terminar.',
-    barra: 'Pulsa el nudo inicial y después el final (en un punto vacío se crea un nudo). Las barras se encadenan: pulsa otra vez el último nudo o Esc para terminar.',
-    fijo: 'Pulsa el nudo donde quieres el apoyo fijo.',
-    movil: 'Pulsa el nudo donde quieres el apoyo móvil.',
-    carga: 'Pulsa el nudo donde quieres la carga.',
-    recto: 'Tramo recto: pulsa dos nudos (o una barra) que fijan la recta de referencia; cada nudo que pulses después pasa a esa recta. Esc para terminar.'
+    sel: _t('Pulsa un elemento para editarlo. Arrastra nudos, barras, apoyos y cargas para moverlos; gira apoyos y cargas con su tirador (círculo). Ctrl+clic o Mayús+clic: seleccionar varias barras o nudos; Mayús+arrastrar el fondo: seleccionar con un rectángulo. Arrastra el fondo para desplazar la vista.'),
+    nudo: _t('Pulsa en el dibujo para añadir nudos; sobre una barra, la parte en dos. Esc para terminar.'),
+    barra: _t('Pulsa el nudo inicial y después el final (en un punto vacío se crea un nudo). Las barras se encadenan: pulsa otra vez el último nudo o Esc para terminar.'),
+    fijo: _t('Pulsa el nudo donde quieres el apoyo fijo.'),
+    movil: _t('Pulsa el nudo donde quieres el apoyo móvil.'),
+    carga: _t('Pulsa el nudo donde quieres la carga.'),
+    recto: _t('Tramo recto: pulsa dos nudos (o una barra) que fijan la recta de referencia; cada nudo que pulses después pasa a esa recta. Esc para terminar.')
   };
 
   // Candado (como en la aplicación de isostáticas): abierto o cerrado.
@@ -568,7 +570,7 @@
         return !!r.id;
       }
       if (!n) {
-        this.alCambiar('error', 'Los apoyos y las cargas se colocan en los nudos: suéltalos o pulsa sobre un nudo.');
+        this.alCambiar('error', _t('Los apoyos y las cargas se colocan en los nudos: suéltalos o pulsa sobre un nudo.'));
         return false;
       }
       let r;
@@ -742,9 +744,9 @@
         g += `<line x1="${r2(X1 - ux * M_)}" y1="${r2(Y1 - uy * M_)}" x2="${r2(X1 + ux * M_)}" y2="${r2(Y1 + uy * M_)}" class="recto-linea"/>`;
       }
       R.forEach((n) => { g += `<circle cx="${r2(this.X(n.x))}" cy="${r2(this.Y(n.y))}" r="11" class="recto-ref"/>`; });
-      const txt = R.length === 0 ? 'Tramo recto: pulsa el primer nudo de referencia (o una barra)'
-        : R.length === 1 ? `Tramo recto: pulsa el segundo nudo de referencia (el primero es ${R[0].nombre})`
-          : `Recta ${R[0].nombre}${R[1].nombre}: pulsa los nudos que deben quedar en ella. Esc para terminar.`;
+      const txt = R.length === 0 ? _t('Tramo recto: pulsa el primer nudo de referencia (o una barra)')
+        : R.length === 1 ? _t('Tramo recto: pulsa el segundo nudo de referencia (el primero es {0})', R[0].nombre)
+          : _t('Recta {0}{1}: pulsa los nudos que deben quedar en ella. Esc para terminar.', R[0].nombre, R[1].nombre);
       g += `<text x="10" y="20" class="recto-t">${S.esc(txt)}</text>`;
       return g + '</g>';
     }
@@ -759,11 +761,11 @@
       if (this.herramienta === 'sel' && (this.multi.length || this.modoMulti)) {
         const nb = this.multi.filter((id) => id[0] === 'b').length, nn = this.multi.length - nb;
         const partes = [];
-        if (nb) partes.push(`${nb} barra${nb > 1 ? 's' : ''}`);
-        if (nn) partes.push(`${nn} nudo${nn > 1 ? 's' : ''}`);
+        if (nb) partes.push(nb > 1 ? _t('{0} barras', nb) : _t('{0} barra', nb));
+        if (nn) partes.push(nn > 1 ? _t('{0} nudos', nn) : _t('{0} nudo', nn));
         const t = this.multi.length
-          ? `${partes.join(' y ')}: arrastra uno para moverlos juntos · Esc deselecciona`
-          : 'Selección múltiple: pulsa barras o nudos, o arrastra un rectángulo';
+          ? _t('{0}: arrastra uno para moverlos juntos · Esc deselecciona', partes.join(_t(' y ')))
+          : _t('Selección múltiple: pulsa barras o nudos, o arrastra un rectángulo');
         g += `<text x="10" y="20" class="recto-t multi-t">${S.esc(t)}</text>`;
       }
       return g;
@@ -831,7 +833,7 @@
         const bq = M.ejesBloqueados(this.e, g.id);
         const n0 = M.nudo(this.e, g.id);
         if (bq.x && bq.y) {
-          if (!g.avisado) { g.avisado = true; this.alCambiar('error', `El nudo ${n0.nombre} tiene el candado puesto: quítalo para moverlo.`); }
+          if (!g.avisado) { g.avisado = true; this.alCambiar('error', _t('El nudo {0} tiene el candado puesto: quítalo para moverlo.', n0.nombre)); }
           return;
         }
         if (bq.x) x = n0.x;
@@ -878,7 +880,7 @@
         if (q.y) dy = 0;
         if (q.x && q.y && !g.avisado) {
           g.avisado = true;
-          this.alCambiar('error', 'La selección no se puede desplazar: alguno de sus nudos tiene candado.');
+          this.alCambiar('error', _t('La selección no se puede desplazar: alguno de sus nudos tiene candado.'));
         }
         this.doc.aplicarSinHistoria((e) => M.moverNudos(e, g.ini, dx, dy));
         this.alCambiar('arrastre');
@@ -897,7 +899,7 @@
         if (qa.y || qb.y) dy = 0;
         if ((qa.x || qb.x) && (qa.y || qb.y) && !g.avisado) {
           g.avisado = true;
-          this.alCambiar('error', 'Esta barra no se puede desplazar: alguno de sus nudos tiene candado.');
+          this.alCambiar('error', _t('Esta barra no se puede desplazar: alguno de sus nudos tiene candado.'));
         }
         this.doc.aplicarSinHistoria((e) => M.moverBarra(e, g.id, g.ini.xa, g.ini.ya, g.ini.xb, g.ini.yb, dx, dy));
         this.alCambiar('arrastre');
@@ -995,7 +997,7 @@
         this.fantasma = null;
         const n = this.nudoCerca(X, Y, null, 28);
         if (!n) {
-          this.alCambiar('error', 'Suelta el apoyo o la carga sobre un nudo.');
+          this.alCambiar('error', _t('Suelta el apoyo o la carga sobre un nudo.'));
           this.dibujar();
           return;
         }
@@ -1046,7 +1048,7 @@
       g += this.capaVistaPrevia();
       g += this.capaGuiasArrastre();
       if (!e.nudos.length) {
-        g += S.texto(this.W / 2, this.H / 2 - 10, 'Elige un ejemplo o empieza con «Nudo» o «Barra».', 'vacio', 'middle');
+        g += S.texto(this.W / 2, this.H / 2 - 10, _t('Elige un ejemplo o empieza con «Nudo» o «Barra».'), 'vacio', 'middle');
       }
       return g;
     }
@@ -1120,13 +1122,13 @@
         const est = M.candadoCota(this.e, eje, lista[i - 1].rep, lista[i].rep);
         const ancho = t.length * 7.6 + 8;
         const abierta = this.ventana === clave ? ' abierta' : '';
-        const tit = est === 'si' ? 'Cota bloqueada: pulsa para desbloquearla' : est === 'impl' ? 'Cota fijada: los nudos de sus dos extremos tienen candado' : 'Pulsa para bloquear esta cota';
+        const tit = est === 'si' ? _t('Cota bloqueada: pulsa para desbloquearla') : est === 'impl' ? _t('Cota fijada: los nudos de sus dos extremos tienen candado') : _t('Pulsa para bloquear esta cota');
         if (h) {
-          g += `<g class="cota${est !== 'no' ? ' bloq' : ''}${abierta}" data-cota="${clave}"><rect x="${r2(m - ancho / 2)}" y="${r2(fijo - 21)}" width="${r2(ancho)}" height="18" rx="4" class="cota-hit"/>${S.texto(m, fijo - 7, t, 'ctt', 'middle')}<title>Pulsa para cambiar esta cota</title></g>`;
+          g += _t('<g class="cota{0}{1}" data-cota="{2}"><rect x="{3}" y="{4}" width="{5}" height="18" rx="4" class="cota-hit"/>{6}<title>Pulsa para cambiar esta cota</title></g>', est !== 'no' ? ' bloq' : '', abierta, clave, r2(m - ancho / 2), r2(fijo - 21), r2(ancho), S.texto(m, fijo - 7, t, 'ctt', 'middle'));
           this.ocupar(m - ancho / 2, fijo - 21, m + ancho / 2, fijo - 3);
           g += candado(m + ancho / 2 + 9, fijo - 11, est, clave, tit);
         } else {
-          g += `<g class="cota${est !== 'no' ? ' bloq' : ''}${abierta}" data-cota="${clave}"><rect x="${r2(fijo - 21)}" y="${r2(m - ancho / 2)}" width="18" height="${r2(ancho)}" rx="4" class="cota-hit"/>${S.texto(fijo - 7, m, t, 'ctt', 'middle', ` transform="rotate(-90 ${r2(fijo - 7)} ${r2(m)})"`)}<title>Pulsa para cambiar esta cota</title></g>`;
+          g += _t('<g class="cota{0}{1}" data-cota="{2}"><rect x="{3}" y="{4}" width="18" height="{5}" rx="4" class="cota-hit"/>{6}<title>Pulsa para cambiar esta cota</title></g>', est !== 'no' ? ' bloq' : '', abierta, clave, r2(fijo - 21), r2(m - ancho / 2), r2(ancho), S.texto(fijo - 7, m, t, 'ctt', 'middle', ` transform="rotate(-90 ${r2(fijo - 7)} ${r2(m)})"`));
           this.ocupar(fijo - 21, m - ancho / 2, fijo - 3, m + ancho / 2);
           g += candado(fijo - 11, m - ancho / 2 - 9, est, clave, tit);
         }
@@ -1404,8 +1406,8 @@
         g += a.tipo === 'fijo' ? S.apoyoFijo(X, Y, a.angulo) : S.apoyoMovil(X, Y, a.angulo);
         this.ocupar(X + d.x * 26 - 24, Y + d.y * 26 - 24, X + d.x * 26 + 24, Y + d.y * 26 + 24);
         if (this.ver.angulos && (a.refBarra || Math.abs(a.angulo - 90) > 0.01)) {
-          g += S.texto(X + d.x * 98, Y + d.y * 98 + 5, a.refBarra ? 'α′ = ' + S.num(a.angLocal) + '° local' : 'α = ' + S.num(a.angulo) + '°', 'angt', 'middle');
-          this.ocuparTexto(X + d.x * 98, Y + d.y * 98 + 5, a.refBarra ? 'α′ = ' + S.num(a.angLocal) + '° local' : 'α = ' + S.num(a.angulo) + '°', 'middle');
+          g += S.texto(X + d.x * 98, Y + d.y * 98 + 5, a.refBarra ? 'α′ = ' + S.num(a.angLocal) + _t('° local') : 'α = ' + S.num(a.angulo) + '°', 'angt', 'middle');
+          this.ocuparTexto(X + d.x * 98, Y + d.y * 98 + 5, a.refBarra ? 'α′ = ' + S.num(a.angLocal) + _t('° local') : 'α = ' + S.num(a.angulo) + '°', 'middle');
         }
         if (!f) {
           const hx = X + d.x * DIST_ASA_APOYO, hy = Y + d.y * DIST_ASA_APOYO;
@@ -1457,7 +1459,7 @@
           if (Math.abs(c.angLocal) > 0.01 && Math.abs(Math.abs(c.angLocal) - 180) > 0.01) {
             g += S.arco(xt, yt, 24, db, fin, 'angarc');
             const med = (db + fin) / 2 * G.GRAD;
-            g += S.texto(xt + 40 * Math.cos(med), yt - 40 * Math.sin(med) + 4, S.num(c.angLocal) + '° local', 'angt', 'middle');
+            g += S.texto(xt + 40 * Math.cos(med), yt - 40 * Math.sin(med) + 4, S.num(c.angLocal) + _t('° local'), 'angt', 'middle');
           }
         } else if (this.ver.angulos) {
           const th = Math.abs(c.angulo) % 90;
@@ -1493,7 +1495,7 @@
         this.ocupar(X - 9, Y - 9, X + 9, Y + 9);
         this.ocuparTexto(lx, ly + 5.5, n.nombre, 'middle', 9);
         g += '</g>';
-        if (n.bloqueado) g += candado(lx + (Math.cos(a) >= -0.1 ? 15 : -15), ly, true, n.id, `Nudo ${S.esc(n.nombre)} con candado: no se mueve. Pulsa para quitarlo.`);
+        if (n.bloqueado) g += candado(lx + (Math.cos(a) >= -0.1 ? 15 : -15), ly, true, n.id, _t('Nudo {0} con candado: no se mueve. Pulsa para quitarlo.', S.esc(n.nombre)));
       });
       return g + '</g>';
     }
@@ -1534,7 +1536,7 @@
         const n = M.nudo(this.e, this.gesto.id), d = M.nudo(this.e, destino);
         if (!n || !d) return '';
         const X = this.X(d.x), Y = this.Y(d.y);
-        const txt = `Al soltar, ${n.nombre} se une a ${d.nombre}`;
+        const txt = _t('Al soltar, {0} se une a {1}', n.nombre, d.nombre);
         const izq = X + 16 + txt.length * 7.3 > this.W - 4;
         return '<g class="previa">' + S.texto(izq ? X - 16 : X + 16, Y + 22, txt, 'coord aviso-union', izq ? 'end' : null) + '</g>';
       }
@@ -1565,7 +1567,7 @@
         if (d) g += `<line x1="${r2(this.X(d.x))}" y1="${r2(this.Y(d.y))}" x2="${r2(X)}" y2="${r2(Y)}" class="barra-previa"/>`;
       }
       if (!c.nudo) g += `<circle cx="${r2(X)}" cy="${r2(Y)}" r="6" class="nudo-previa"/>`;
-      const NOMBRE_REF = { medio: 'Punto medio', perp: 'Perpendicular', normal: 'Perpendicular a la barra', nudo: 'Nudo', alin: 'Alineado' };
+      const NOMBRE_REF = { medio: _t('Punto medio'), perp: _t('Perpendicular'), normal: _t('Perpendicular a la barra'), nudo: _t('Nudo'), alin: _t('Alineado') };
       (c.guias || []).forEach((a) => {
         const Xn = this.X(a.n.x), Yn = this.Y(a.n.y);
         g += a.eje === 'x' ? `<line x1="${r2(Xn)}" y1="0" x2="${r2(Xn)}" y2="${this.H}" class="ref-guia"/>`

@@ -8,6 +8,15 @@
 
   const r2 = (v) => Math.round(v * 100) / 100;
 
+  // Idioma (js/i18n.js): separador decimal y traducción de textos. Sin el módulo de idiomas
+  // (pruebas sin navegador), castellano.
+  const I = () => raiz.EA && raiz.EA.I18n;
+  const dec = () => (I() ? I().dec() : ',');
+  function t(s, ...a) {
+    if (I()) return I().t(s, ...a);
+    return a.length ? String(s).replace(/\{(\d+)\}/g, (m, i) => (a[i] != null ? a[i] : m)) : s;
+  }
+
   // Escapa texto para insertarlo en SVG o HTML.
   function esc(t) {
     return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -16,18 +25,18 @@
   // Formato numérico de la materia: coma decimal, dos decimales y sin «−0,00».
   // Redondeo a d decimales, la mitad hacia fuera (10,625 → 10,63), sin «−0,00». Un margen
   // relativo de 1e-12 absorbe el error de representación (10,625 se guarda como 10,62499…).
-  function num(v, dec) {
-    const d = dec === undefined ? 2 : dec;
+  function num(v, nd) {
+    const d = nd === undefined ? 2 : nd;
     const f = Math.pow(10, d), x = Math.abs(v) * f;
     const a = Math.round(x + x * 1e-12) / f;
-    if (a === 0 || !Number.isFinite(a)) return Number.isFinite(v) ? (0).toFixed(d).replace('.', ',') : String(v);
-    return (v < 0 ? '−' : '') + a.toFixed(d).replace('.', ',');
+    if (a === 0 || !Number.isFinite(a)) return Number.isFinite(v) ? (0).toFixed(d).replace('.', dec()) : String(v);
+    return (v < 0 ? '−' : '') + a.toFixed(d).replace('.', dec());
   }
 
   // Número sin ceros finales innecesarios (2,50 → 2,5; 3,00 → 3).
-  function numCorto(v, dec) {
-    const s = num(v, dec === undefined ? 2 : dec);
-    return s.includes(',') ? s.replace(/0+$/, '').replace(/,$/, '') : s;
+  function numCorto(v, d) {
+    const s = num(v, d === undefined ? 2 : d), c = dec();
+    return s.includes(c) ? s.replace(/0+$/, '').replace(c === '.' ? /\.$/ : /,$/, '') : s;
   }
 
   // Subíndice para nombres como P1 → P₁.
@@ -145,7 +154,7 @@
     };
   }
 
-  const Svg = { r2, esc, num, numCorto, subindice, flecha, arco, texto, apoyoFijo, apoyoMovil, ICONOS, rotulador };
+  const Svg = { r2, t, dec, esc, num, numCorto, subindice, flecha, arco, texto, apoyoFijo, apoyoMovil, ICONOS, rotulador };
 
   raiz.EA = raiz.EA || {};
   raiz.EA.Svg = Svg;

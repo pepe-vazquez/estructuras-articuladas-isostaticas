@@ -679,3 +679,84 @@ svg text.aviso-union { fill: var(--bad); font-weight: 500; }
 .thf .th-rt { color: var(--re); font-weight: 600; }
 .thf .th-lt { color: var(--ld); font-weight: 600; }
 .tht .num { white-space: nowrap; }
+
+/* ===== Ejemplo cargado y «Ocultar resultados» junto al selector (v1.0) ===== */
+.ctl .ctl-oc { flex: 1 1 100%; align-items: flex-start; gap: 12px; padding: 11px 14px; font-size: 15.5px;
+  color: var(--ink); background: color-mix(in srgb, var(--warn) 13%, var(--bg)); border: 2px solid var(--warn); border-radius: 10px; }
+.ctl .ctl-oc input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--warn); cursor: pointer; }
+.ctl .ctl-oc .oct { display: flex; flex-direction: column; gap: 3px; }
+.ctl .ctl-oc b { font-weight: 700; }
+.ctl .ctl-oc .och { display: none; font-size: 14px; color: var(--mut); }
+.ctl .ctl-oc:has(input:checked) .och { display: block; }
+.ctl .ctl-oc:not(:has(input:checked)) { background: transparent; border-color: var(--line); }
+.exinfo { margin: 10px 0 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; }
+.exinfo p { margin: 0; }
+.exinfo .exn .t { margin-right: 4px; }
+.exinfo .exnota { color: var(--mut); font-size: 14.5px; margin-top: 4px; }
+.exinfo.mod { border-color: var(--warn); }
+.exinfo .exmod { color: var(--warn); font-size: 14px; margin-left: 6px; }
+
+/* ===== Exámenes: enunciado adaptado y aclaraciones docentes, aparte ===== */
+.exinfo .exenun { color: var(--ink); }
+.exinfo .exenun .t, .exinfo .exacl .t { font-weight: 600; margin-right: 4px; }
+.exinfo .exacl { margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--line); color: var(--mut); font-size: 14px; }
+.exinfo .exacl ul { margin: 2px 0 0; padding-left: 18px; }
+.exinfo .exacl li { margin: 2px 0; }
+
+/* Selector de idioma (como en la aplicación de inercias) */
+.hd .wrap { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+.lsw { display: inline-flex; flex: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.lsw button { appearance: none; border: 0; margin: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--mut); padding: 6px 11px; min-height: 32px; cursor: pointer; }
+.lsw button + button { border-left: 1px solid var(--line); }
+.lsw button[aria-pressed=true] { background: var(--p); color: var(--bg); }
+.lsw button:focus-visible { outline: 2px solid var(--p); outline-offset: -2px; }
+
+/* Mis estructuras, exportar e importar (como «Mis secciones» de la aplicación de inercias) */
+.msgrp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; row-gap: 8px; }
+#msname { min-width: 120px; width: 190px; min-height: 44px; font-size: 15px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+.msgrp .btn { flex: none; }
+.msgrp .ib { width: 44px; padding: 0; display: inline-grid; place-items: center; }
+.msgrp .dl2 { color: var(--bad); border-color: var(--bad); }
+.msgrp #mssave.saved, .msgrp #mssave:disabled { color: var(--ok); border-color: var(--line); background: transparent; cursor: default; opacity: .85; }
+.btn.pri { border-color: var(--p); color: var(--p); }
+.mscf { flex: none; display: inline-flex; align-items: center; gap: 4px; }
+.mscf[hidden], .msgrp [hidden] { display: none; }
+.mscq { font-size: 13px; font-weight: 500; color: var(--warn); white-space: nowrap; margin-right: 2px; }
+.mscf .btn { padding: 0 12px; }
+.mscy { color: var(--warn); border-color: var(--warn); }
+.mscq.del, .mscd { color: var(--bad); }
+.mscd { border-color: var(--bad); }
+.mexp { position: relative; flex: none; display: inline-flex; }
+.msmenu { position: absolute; left: 0; top: calc(100% + 6px); z-index: 40; display: flex; flex-direction: column; gap: 2px; min-width: 330px; max-width: 340px; padding: 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .14); }
+.msmenu[hidden] { display: none; }
+.msmenu button { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border-radius: 7px; cursor: pointer; text-align: left; }
+.msmenu button:hover, .msmenu button:focus-visible { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.msmenu b { font-size: 14px; font-weight: 500; color: var(--ink); }
+.msmenu small { font-size: 12px; color: var(--mut); white-space: normal; line-height: 1.35; }
+.mssep { height: 1px; background: var(--line); margin: 4px 6px; }
+.bmsg { margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid var(--ok); background: var(--panel); font-size: 14px; }
+.bmsg[hidden] { display: none; }
+.bmsg.err { border-left-color: var(--bad); }
+
+/* Diálogos: PDF del ejercicio y vista previa de un SVG importado */
+.pdfdlg { position: fixed; inset: 0; background: rgba(0, 0, 0, .38); display: flex; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+.pdfdlg[hidden] { display: none; }
+.pdfbox { background: var(--bg); color: var(--ink); border-radius: 14px; padding: 20px 22px; max-width: 480px; width: 100%; max-height: calc(100vh - 32px); overflow: auto; box-shadow: 0 14px 44px rgba(0, 0, 0, .28); }
+.pdfbox h3 { margin: 0 0 8px; font-size: 19px; }
+.pdfbox label { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; font-size: 15px; cursor: pointer; }
+.pdfbox label.dis { color: var(--mut); cursor: default; }
+.pdfbox input { accent-color: var(--p); margin: 2px 0 0; width: 18px; height: 18px; flex: none; }
+.pdfi { font-size: 13.5px; color: var(--mut); margin: 0 0 10px; }
+.pdfi:empty { display: none; }
+.pdfe { color: var(--bad); font-size: 13.5px; margin: 4px 0; }
+.pdfe:empty { display: none; }
+.pdfb { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.svgbox { max-width: 620px; }
+.svgprev { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); margin: 6px 0 10px; }
+.svgprev svg { display: block; width: 100%; height: 300px; }
+.svgprev .ign { stroke: var(--mut); stroke-dasharray: 3 3; fill: none; opacity: .7; }
+.svgprev .bar { stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.svgprev .nd { fill: var(--bg); stroke: var(--ink); stroke-width: 1.3; }
+.svgprev text { font-size: 11px; fill: var(--mut); }
+.pdfbox .svgesc { align-items: center; }
+.pdfbox .svgesc select { min-height: 36px; font-size: 14px; }

@@ -18,6 +18,9 @@
    ===================================================================== */
 (function (raiz) {
   'use strict';
+  // Textos en el idioma elegido (js/i18n.js); sin ese módulo, en castellano.
+  const _t = (s, ...a) => (raiz.EA && raiz.EA.I18n ? raiz.EA.I18n.t(s, ...a) : (a.length ? String(s).replace(/\{(\d+)\}/g, (m, i) => (a[i] != null ? a[i] : m)) : s));
+  const _dec = () => (raiz.EA && raiz.EA.I18n ? raiz.EA.I18n.dec() : ',');
 
   const M = raiz.EA.Modelo || require('../editor/modelo.js');
   const Iso = raiz.EA.Isostatismo || require('./isostatismo.js');
@@ -30,7 +33,7 @@
   // Factor «·cos θ» o «·sen θ» de una reacción (nada si es horizontal o vertical).
   const trigo = (u, comp) => {
     if (u.eje || Math.abs(u.ux) < EPS || Math.abs(u.uy) < EPS) return '';
-    return `·${comp === 'x' ? 'cos' : 'sen'} ${fmtAng(agudo(u.ux, u.uy))}`;
+    return `·${comp === 'x' ? _t('cos') : _t('sen')} ${fmtAng(agudo(u.ux, u.uy))}`;
   };
 
   // Datos de partida: reacciones (incógnitas) y cargas, con nombres y posiciones.
@@ -90,9 +93,9 @@
   // dos decimales, la mitad hacia fuera y sin «−0,00» (el mismo criterio que EA.Svg.num)
   const fmt = (v) => {
     const x = Math.abs(v) * 100, a = Math.round(x + x * 1e-12) / 100;
-    return (a && v < 0 ? '−' : '') + a.toFixed(2).replace('.', ',');
+    return (a && v < 0 ? '−' : '') + a.toFixed(2).replace('.', _dec());
   };
-  const fmtAng = (a) => String(Math.round(a * 100) / 100).replace('.', ',') + '°';
+  const fmtAng = (a) => String(Math.round(a * 100) / 100).replace('.', _dec()) + '°';
 
   // Una ecuación lista para escribir: lado izquierdo, términos y suma numérica.
   function ecuacion(lhs, T, conocidas) {
@@ -161,7 +164,7 @@
     };
     if (elegido) {
       resolver(ecuacion(`ΣM<sub>${elegido.nombre}</sub>`, elegido.T, conocidas), `ΣM<sub>${elegido.nombre}</sub> = 0`,
-        `En ${elegido.nombre} se cortan las líneas de acción de las demás reacciones: no dan momento y queda una sola incógnita. Antihorario positivo.`,
+        _t('En {0} se cortan las líneas de acción de las demás reacciones: no dan momento y queda una sola incógnita. Antihorario positivo.', elegido.nombre),
         { P: elegido.P, nombre: elegido.nombre });
     }
     // 2. ΣFy y ΣFx: cada una cuando le queda una sola incógnita
@@ -173,7 +176,7 @@
         const [comp, lhs] = pendientes[i];
         const eq = ecuacion(lhs, terminosF(D, comp), conocidas);
         if (eq.incognitas.length <= 1) {
-          resolver(eq, `${lhs} = 0`, comp === 'y' ? 'Suma de fuerzas verticales (↑ positivo).' : 'Suma de fuerzas horizontales (→ positivo).');
+          resolver(eq, `${lhs} = 0`, comp === 'y' ? _t('Suma de fuerzas verticales (↑ positivo).') : _t('Suma de fuerzas horizontales (→ positivo).'));
           pendientes.splice(i, 1);
           avance = true;
           break;
@@ -288,7 +291,7 @@
         pool.push({
           tipo: 'rotula', eq, C, T, lado, parte,
           cargaEnC: D.cargas.some((f) => f.nudo === C.nombre && T.nombres.includes(f.nudo)),
-          titulo: `Rótula en ${C.nombre}: ΣM<sub>${C.nombre}</sub> = 0 con las fuerzas de ${lado ? `la parte de la ${lado === 'izq' ? 'izquierda' : 'derecha'} (${parte})` : `la parte ${parte}`}`
+          titulo: _t('Rótula en {0}: ΣM<sub>{1}</sub> = 0 con las fuerzas de {2}', C.nombre, C.nombre, lado ? (lado === 'izq' ? _t('la parte de la izquierda ({0})', parte) : _t('la parte de la derecha ({0})', parte)) : _t('la parte {0}', parte))
         });
       });
     });
@@ -297,7 +300,7 @@
     const puntos = [];
     D.reac.forEach((u) => { if (!puntos.some((c) => c.nombre === u.nudo)) puntos.push({ P: u.P, nombre: u.nudo }); });
     R.forEach(({ C }) => { if (!puntos.some((c) => c.nombre === C.nombre)) puntos.push({ P: { x: C.x, y: C.y }, nombre: C.nombre }); });
-    puntos.forEach((c) => pool.push({ tipo: 'M', eq: ecuacion(`ΣM<sub>${c.nombre}</sub>`, terminosM(D, c.P), new Set()), O: c, titulo: `ΣM<sub>${c.nombre}</sub> = 0 (toda la estructura)` }));
+    puntos.forEach((c) => pool.push({ tipo: 'M', eq: ecuacion(`ΣM<sub>${c.nombre}</sub>`, terminosM(D, c.P), new Set()), O: c, titulo: _t('ΣM<sub>{0}</sub> = 0 (toda la estructura)', c.nombre) }));
     pool.push({ tipo: 'Fy', eq: ecuacion('ΣF<sub>y</sub>', terminosF(D, 'y'), new Set()), titulo: 'ΣF<sub>y</sub> = 0' });
     pool.push({ tipo: 'Fx', eq: ecuacion('ΣF<sub>x</sub>', terminosF(D, 'x'), new Set()), titulo: 'ΣF<sub>x</sub> = 0' });
     pool.forEach((q) => { q.fila = fila(q.eq, n); });
@@ -321,14 +324,14 @@
         trozo: q.tipo === 'rotula' ? { ids: q.T.ids, rotula: q.C.nombre } : null
       });
     };
-    const nombres = (js) => js.map((j) => D.reac[j].nombre.replace(/^R(.+?)([xy]?)$/, (m0, a, b) => `R<sub>${a}${b}</sub>`)).join(' y ');
+    const nombres = (js) => js.map((j) => D.reac[j].nombre.replace(/^R(.+?)([xy]?)$/, (m0, a, b) => `R<sub>${a}${b}</sub>`)).join(_t(' y '));
     const notaDe = (q, js) => {
       if (q.tipo === 'rotula') {
-        return `En una rótula no se transmite momento: la otra parte solo empuja a esta con una fuerza que pasa por ${q.C.nombre}, así que el momento en ${q.C.nombre} de las fuerzas que actúan sobre la parte ${q.parte} es nulo.` +
-          (q.cargaEnC ? ` La carga aplicada en ${q.C.nombre} pasa por la rótula y no da momento.` : '') + ' Antihorario positivo.';
+        return _t('En una rótula no se transmite momento: la otra parte solo empuja a esta con una fuerza que pasa por {0}, así que el momento en {1} de las fuerzas que actúan sobre la parte {2} es nulo.', q.C.nombre, q.C.nombre, q.parte) +
+          (q.cargaEnC ? _t(' La carga aplicada en {0} pasa por la rótula y no da momento.', q.C.nombre) : '') + _t(' Antihorario positivo.');
       }
-      if (q.tipo === 'M') return `Con todas las fuerzas de la estructura. Las reacciones que pasan por ${q.O.nombre} no dan momento. Antihorario positivo.`;
-      return q.tipo === 'Fy' ? 'Suma de fuerzas verticales de toda la estructura (↑ positivo).' : 'Suma de fuerzas horizontales de toda la estructura (→ positivo).';
+      if (q.tipo === 'M') return _t('Con todas las fuerzas de la estructura. Las reacciones que pasan por {0} no dan momento. Antihorario positivo.', q.O.nombre);
+      return q.tipo === 'Fy' ? _t('Suma de fuerzas verticales de toda la estructura (↑ positivo).') : _t('Suma de fuerzas horizontales de toda la estructura (→ positivo).');
     };
     // orden: rótulas, ΣM global (una vez), ΣFy, ΣFx y, después, otros ΣM globales
     // (cada rótula de k partes da k − 1 ecuaciones independientes de las globales)
@@ -361,8 +364,8 @@
         const [q1, q2, js] = par;
         // primero la ecuación de toda la estructura, después la de la rótula
         const [p1, p2] = q2.tipo !== 'rotula' && q1.tipo === 'rotula' ? [q2, q1] : [q1, q2];
-        paso(p1, notaDe(p1, js) + ` Quedan dos incógnitas, ${nombres(js)}: se resuelve junto con la ecuación siguiente.`, []);
-        paso(p2, notaDe(p2, js) + ` Con la ecuación anterior forma un sistema de dos ecuaciones con las dos incógnitas ${nombres(js)}.`, js.map((j) => D.reac[j]));
+        paso(p1, notaDe(p1, js) + _t(' Quedan dos incógnitas, {0}: se resuelve junto con la ecuación siguiente.', nombres(js)), []);
+        paso(p2, notaDe(p2, js) + _t(' Con la ecuación anterior forma un sistema de dos ecuaciones con las dos incógnitas {0}.', nombres(js)), js.map((j) => D.reac[j]));
         continue;
       }
       break;
@@ -405,12 +408,12 @@
     const v = u.valor;
     if (Math.abs(v) <= (tol || 0)) return 'nula';
     const fx = v * u.ux, fy = v * u.uy;
-    if (u.eje === 'x') return fx > 0 ? 'hacia la derecha →' : 'hacia la izquierda ←';
-    if (u.eje === 'y') return fy > 0 ? 'hacia arriba ↑' : 'hacia abajo ↓';
+    if (u.eje === 'x') return fx > 0 ? _t('hacia la derecha →') : _t('hacia la izquierda ←');
+    if (u.eje === 'y') return fy > 0 ? _t('hacia arriba ↑') : _t('hacia abajo ↓');
     const T = 1e-9;
-    if (Math.abs(u.ux) < T) return fy > 0 ? 'hacia arriba ↑' : 'hacia abajo ↓';
-    if (Math.abs(u.uy) < T) return fx > 0 ? 'hacia la derecha →' : 'hacia la izquierda ←';
-    return v > 0 ? 'en el sentido supuesto' : 'en sentido contrario al supuesto';
+    if (Math.abs(u.ux) < T) return fy > 0 ? _t('hacia arriba ↑') : _t('hacia abajo ↓');
+    if (Math.abs(u.uy) < T) return fx > 0 ? _t('hacia la derecha →') : _t('hacia la izquierda ←');
+    return v > 0 ? _t('en el sentido supuesto') : _t('en sentido contrario al supuesto');
   }
 
   const Equilibrio = { procedimiento, sentidoReal, terminosF, terminosM, agudo, rotulas };

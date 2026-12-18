@@ -6,9 +6,19 @@ Comparte la identidad gráfica, los criterios de interacción y la filosofía do
 
 Es una web estática: funciona en GitHub Pages y también abriendo `index.html` directamente desde el disco, sin instalación ni servidor.
 
-## Estado: v1.0
+## Estado: v1.1
 
-v1.0: primera versión completa para publicar. Reúne todo lo desarrollado hasta la v.11.2 e incorpora el apartado «La teoría en una página» (`js/graficos/teoria.js`): ocho bloques de consulta rápida con croquis fijos, independientes del ejercicio activo, en dos columnas en pantallas amplias y en una en las estrechas. Solo en castellano por ahora (detalle en `docs/teoria.md`). Autoría: Pepe Vázquez-Rodríguez, con Claude como principal desarrollador y ChatGPT como supervisor del trabajo.
+v1.1: tres idiomas, exámenes y archivos, como en la aplicación de inercias (detalle en `docs/idiomas-examenes-archivos.md`).
+
+- **Exámenes**: grupo «Exámenes» del selector con cinco exámenes reales (1988, 1990, 2000, 2015 y 2025), cada uno con su enunciado y unas aclaraciones docentes. Se abren con «Ocultar resultados» activado. Los ejemplos anteriores se conservan (también el de 2002, en «Estructuras compuestas»). Las letras de los nudos son las de la aplicación; las aclaraciones dan la equivalencia con las del original.
+- **«Ocultar resultados»** activado al abrir, destacado y justo debajo del selector de ejemplos, con una línea que explica que los resultados están tapados.
+- **Idiomas** castellano, galego e English (selector en la cabecera). Al abrir: `?lang=` en la dirección, después la elección guardada, después el idioma del navegador y, si no se admite, inglés. Coma decimal en castellano y gallego, punto en inglés. Cambiar de idioma conserva la estructura, el método, el corte, el orden de los nudos, «Ocultar resultados» y los valores ya descubiertos.
+- **Mis estructuras** (guardadas en el navegador), **Exportar** (estructura actual en SVG a escala 1:100 en mm con capas y metadatos, estructura actual en JSON, ejercicio en PDF, copia de seguridad de todas en JSON) e **Importar** (un solo control para JSON, copias de seguridad y SVG; un SVG dibujado en otro programa se abre con vista previa y escala). Abrir un archivo o una estructura guardada se puede deshacer.
+- **PDF del ejercicio**: enunciado (texto, esquema acotado vectorial, tabla de datos, aclaraciones y lo que se pide) y, si se marcan, reacciones, método de los nudos, método de las secciones y tabla de axiles con el esquema final. Con «Ocultar resultados» activado ningún apartado viene marcado. Siempre en colores claros, aunque la página esté en modo oscuro.
+
+v1.0: primera versión completa para publicar. Reúne todo lo desarrollado hasta la v.11.2 e incorpora el apartado «La teoría en una página» (`js/graficos/teoria.js`): ocho bloques de consulta rápida con croquis fijos, independientes del ejercicio activo, en dos columnas en pantallas amplias y en una en las estrechas. Solo en castellano en la v1.0; traducida al gallego y al inglés en la v1.1 (detalle en `docs/teoria.md`). Autoría: Pepe Vázquez-Rodríguez, con Claude como principal desarrollador y ChatGPT como supervisor del trabajo.
+
+Ajustes de la v1.0: el nombre del ejemplo cargado (y su enunciado, si lo tiene) queda a la vista junto al editor, con el aviso «Modificación del ejemplo» si la estructura cambia; la opción «Ocultar resultados para resolver primero a mano» está también junto al selector de ejemplos, sincronizada con las de los apartados 2 y 3; el método de las secciones explica su alcance general frente al de la aplicación (cortes de exactamente tres barras) y avisa cuando la estructura no admite ningún corte válido de tres barras.
 
 v.11.2: cuando la estructura son tres partes rígidas unidas en cadena por dos articulaciones interiores (como la cercha del examen de 2002, en la biblioteca de ejemplos), el apartado 2 la separa en tres cuerpos con sus fuerzas de enlace: diagramas de sólido libre, nueve ecuaciones, una secuencia para resolver a mano y comprobaciones (detalle en `docs/dos-articulaciones.md`).
 
@@ -100,7 +110,10 @@ Unidades: m y kN.
 | `js/graficos/resultados.js` | Representación de los resultados: capa del dibujo, leyenda, tabla, ecuaciones y croquis |
 | `js/graficos/svg.js` | Primitivas de dibujo y formato numérico |
 | `js/app.js` | Orquestador: barra de herramientas, ejemplos, teclado, tema |
-| `datos/ejemplos.js` | Biblioteca de ejemplos (solo datos) |
+| `js/i18n.js`, `js/idiomas/gl.js`, `js/idiomas/en.js` | Idiomas: elección al abrir, traducción de la página y de los textos generados, formato decimal. La clave de cada texto es el castellano |
+| `js/archivos/formato.js` | Formato de los archivos (JSON y SVG), validación, copia de seguridad, lectura de SVG de otros programas (sin DOM salvo `extraerSVG`) |
+| `js/archivos/pdf.js`, `js/archivos/fuente-pdf.js` | PDF del ejercicio: captura vectorial de los croquis, composición A4 y fuente incrustada |
+| `datos/ejemplos.js` | Biblioteca de ejemplos y exámenes (solo datos) |
 | `pruebas/` | Pruebas del modelo, del motor y de los resultados (Node) y del editor en el navegador |
 
 El motor de cálculo (`js/nucleo/`) y los procedimientos docentes (`js/didactica/`) están separados del editor.
@@ -119,6 +132,8 @@ node pruebas/cuerpos.test.js      # dos articulaciones interiores: partes, secue
 node pruebas/inicio.test.js       # elección del nudo inicial: triángulo A, B, C; motivos; ejemplos y Pratt de 36 nudos
 node pruebas/teoria.test.js       # la teoría en una página: polígono del nudo, recuentos del bloque 3 con el motor, croquis isostáticos, ocho bloques
 node pruebas/aleatorio.test.js   # 400 estructuras al azar (también triarticuladas): equilibrio de todos los nudos, método de los nudos y cortes al azar
+node pruebas/idiomas.test.js      # todos los textos traducidos al gallego y al inglés, {0} y etiquetas conservados, idioma al abrir, decimales
+node pruebas/archivos.test.js     # JSON y SVG de ida y vuelta en los tres idiomas, errores claros, copia de seguridad, SVG de otros programas
 node pruebas/editor.e2e.js <ruta a playwright> <ruta a Chrome>
 ```
 
@@ -126,4 +141,4 @@ node pruebas/editor.e2e.js <ruta a playwright> <ruta a Chrome>
 
 Pepe Vázquez-Rodríguez, Grupo de innovación educativa Diseño de Estructuras Arquitectónicas, ETSAC, Universidade da Coruña. Desarrollada con la ayuda de Claude (Anthropic).
 
-Licencia MIT (ver `LICENSE`). Los logotipos institucionales pertenecen a sus respectivos titulares y no están incluidos en esta licencia.
+Licencia MIT (ver `LICENSE`). El PDF incluye un subconjunto de la fuente **DejaVu Sans**, de licencia libre (Bitstream Vera / DejaVu), que permite incrustarla y redistribuirla. Los logotipos institucionales pertenecen a sus respectivos titulares y no están incluidos en esta licencia.

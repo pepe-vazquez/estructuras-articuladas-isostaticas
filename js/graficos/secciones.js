@@ -18,6 +18,8 @@
    ===================================================================== */
 (function (raiz) {
   'use strict';
+  // Textos en el idioma elegido (js/i18n.js); sin ese módulo, en castellano.
+  const _t = (s, ...a) => (raiz.EA && raiz.EA.I18n ? raiz.EA.I18n.t(s, ...a) : (a.length ? String(s).replace(/\{(\d+)\}/g, (m, i) => (a[i] != null ? a[i] : m)) : s));
 
   const S = raiz.EA.Svg || require('./svg.js');
   const r2 = S.r2;
@@ -29,9 +31,9 @@
   const agudo = (ux, uy) => Math.atan2(Math.abs(uy), Math.abs(ux)) * 180 / Math.PI;
   const recto = (th) => th < 1e-6 || Math.abs(th - 90) < 1e-6;
   const grados = (th) => `${S.numCorto(th, 2)}°`;
-  const trabajo = (v) => (v === 0 ? 'nula' : v > 0 ? 'tracción' : 'compresión');
+  const trabajo = (v) => (v === 0 ? 'nula' : v > 0 ? _t('tracción') : _t('compresión'));
   const valR = (v) => (v < 0 ? `(${S.num(v)})` : S.num(v));
-  const lista = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : l[0] || '');
+  const lista = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + _t(' y ') + l[l.length - 1] : l[0] || '');
   const LEJOS = 2.5;   // un punto de momentos más lejos que 2,5 veces el tamaño de la estructura queda fuera del dibujo
 
   // trigonometría de una componente: «·cos θ» o «·sen θ» (nada si la dirección es horizontal o vertical)
@@ -103,7 +105,7 @@
       const at = (t, d) => [X(P.x) + (X(Q.x) - X(P.x)) * t + nx * d, Y(P.y) + (Y(Q.y) - Y(P.y)) * t + ny * d + 4];
       const txt = `${on ? (q + 1) + '. ' : ''}${S.esc(b.name)}`;
       const rot = RT.poner([at(0.5, 13), at(0.5, -13), at(0.35, 13), at(0.65, 13), at(0.35, -13), at(0.65, -13)], txt, 'sc-bt', on ? 13 : 12);
-      g += `<g class="sc-b${on ? ' on' : ''}${fuera ? ' fuera' : ''}" data-corte="${S.esc(b.id)}" role="button" tabindex="0" aria-pressed="${on}" aria-label="Barra ${S.esc(b.name)}${on ? ', en el corte' : ''}"><line ${l} class="sc-hit"/><line ${l} class="sc-l"/>${rot}</g>`;
+      g += `<g class="sc-b${on ? ' on' : ''}${fuera ? ' fuera' : ''}" data-corte="${S.esc(b.id)}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${_t('Barra {0}', S.esc(b.name))}${on ? _t(', en el corte') : ''}"><line ${l} class="sc-hit"/><line ${l} class="sc-l"/>${rot}</g>`;
     });
     N.forEach((p0, k) => {
       g += `<circle cx="${r2(X(p0.x))}" cy="${r2(Y(p0.y))}" r="4.5" class="sc-n${valido && !enParte(k) ? ' fuera' : ''}"/>${nombres[k]}`;
@@ -124,7 +126,7 @@
       const ux = f.fx / m, uy = f.fy / m, x = X(N[f.k].x), y = Y(N[f.k].y);
       g += S.flecha(x - ux * 38, y + uy * 38, x - ux * 6, y + uy * 6, 'cr-l', 8.5) + `<text x="${r2(x - ux * 48)}" y="${r2(y + uy * 48 + 4)}" text-anchor="middle" class="cr-lt">${aSvg(htmlF(f.n))}</text>`;
     });
-    return `<svg viewBox="0 0 ${F.W} ${F.H}" class="croquis sc-pick" role="group" aria-label="Esquema de la estructura: pulsa las tres barras del corte">${g}</svg>`;
+    return `<svg viewBox="0 0 ${F.W} ${F.H}" class="croquis sc-pick" role="group" aria-label="${_t('Esquema de la estructura: pulsa las tres barras del corte')}">${g}</svg>`;
   }
 
   // ---------------------------------------------------------------------
@@ -247,7 +249,9 @@
     const rotF = [];   // rótulos de las fuerzas: después de los nombres de los nudos
     // componentes de una fuerza inclinada en P (solo las que entran en la ecuación)
     const partes = [];   // rótulos que se colocan al final, cuando ya están todas las flechas
-    const comps = (P, ux, uy, comps0, cls, nombre) => {
+    const comps = (P, ux0, uy0, comps0, cls, nombre) => {
+      // dirección unitaria (las cargas llegan con sus componentes en kN)
+      const m0 = Math.hypot(ux0, uy0) || 1, ux = ux0 / m0, uy = uy0 / m0;
       if (recto(agudo(ux, uy))) return '';
       let o = '';
       const x = X(P.x), y = Y(P.y), L = 34;
@@ -256,7 +260,7 @@
         const ln = L * (c === 'x' ? Math.abs(ux) : Math.abs(uy)) + 12;
         o += S.flecha(x + sx * 4, y + sy * 4, x + sx * ln, y + sy * ln, cls + ' sc-comp', 7);
         RT.segmento(x, y, x + sx * ln, y + sy * ln);
-        partes.push(() => RT.poner(alrededor(x + sx * ln, y + sy * ln, sx, sy, 16), `${aSvg(nombre)}${c === 'x' ? '·cos θ' : '·sen θ'}`, `${cls}t sc-compt`));
+        partes.push(() => RT.poner(alrededor(x + sx * ln, y + sy * ln, sx, sy, 16), `${aSvg(nombre)}${c === 'x' ? _t('·cos θ') : _t('·sen θ')}`, `${cls}t sc-compt`));
       });
       return o;
     };
@@ -313,14 +317,14 @@
       if (!lejos) {
         g += pm;
       } else {
-        g += `<text x="${r2(F.W / 2)}" y="18" text-anchor="middle" class="sc-lejos">O (${S.num(O.x)}; ${S.num(O.y)}) queda fuera del dibujo, en la dirección de las flechas</text>`;
+        g += _t('<text x="{0}" y="18" text-anchor="middle" class="sc-lejos">O ({1}; {2}) queda fuera del dibujo, en la dirección de las flechas</text>', r2(F.W / 2), S.num(O.x), S.num(O.y));
       }
     } else {
       // proyección: eje de la ecuación
       const n = p.n, x0 = 24 + Math.max(0, -n.x) * 42, y0 = 18 + Math.max(0, n.y) * 42;
       g += S.flecha(x0, y0, x0 + n.x * 42, y0 - n.y * 42, 'nd-ax', 7) + `<text x="${r2(x0 + n.x * 50 + 4)}" y="${r2(y0 - n.y * 50 + 4)}" class="nd-axt">${p.eje === 'n' ? '⊥' : p.eje.toUpperCase()}</text>`;
     }
-    return `<svg viewBox="0 0 ${F.W} ${F.H}" class="croquis sc-sk" role="img" aria-label="Esquema de la ecuación de ${S.esc(p.u.n)}">${g}</svg>`;
+    return `<svg viewBox="0 0 ${F.W} ${F.H}" class="croquis sc-sk" role="img" aria-label="${_t('Esquema de la ecuación de {0}', S.esc(p.u.n))}">${g}</svg>`;
   }
 
   // Esquema del resultado: la parte con los esfuerzos de las barras cortadas en su sentido real,
@@ -366,7 +370,7 @@
       RT.segmento(x - ux * 43, y + uy * 43, x, y);
       g += S.flecha(x - ux * 43, y + uy * 43, x - ux * 5, y + uy * 5, cls, 8.5) + RT.poner(alrededor(x - ux * 43, y + uy * 43, -ux, uy, 12), `${aSvg(f.tipo === 'F' ? htmlF(f.n) : htmlR(f.n))} = ${S.num(m)}`, cls + 't');
     });
-    return `<svg viewBox="0 0 ${F.W} ${F.H}" class="croquis sc-sk" role="img" aria-label="Resultado del corte: esfuerzos en su sentido real">${g}</svg>`;
+    return `<svg viewBox="0 0 ${F.W} ${F.H}" class="croquis sc-sk" role="img" aria-label="${_t('Resultado del corte: esfuerzos en su sentido real')}">${g}</svg>`;
   }
 
   // ---------------------------------------------------------------------
@@ -420,15 +424,15 @@
       let t;
       if (p.tipo === 'M') {
         const on = nombreO(A, p);
-        const donde = p.nudoO != null ? `el nudo ${S.esc(on)}` : `el punto O (${S.num(p.O.x)}; ${S.num(p.O.y)})`;
-        t = `<h4>${q + 1}. ${htmlN(u.n)}: momentos respecto a ${S.esc(on)}</h4>`;
-        t += `<p class="eqn">Las rectas de ${lista(otras)} se cortan en ${donde}: sus momentos son nulos y solo queda ${htmlN(u.n)}. ${htmlN(u.n)} se supone a tracción y se aplica en ${S.esc(A.T.nodes[u.k].n)}, sobre su recta de acción; cada componente por su brazo. Antihorario positivo.</p>`;
+        const donde = p.nudoO != null ? _t('el nudo {0}', S.esc(on)) : _t('el punto O ({0}; {1})', S.num(p.O.x), S.num(p.O.y));
+        t = _t('<h4>{0}. {1}: momentos respecto a {2}</h4>', q + 1, htmlN(u.n), S.esc(on));
+        t += _t('<p class="eqn">Las rectas de {0} se cortan en {1}: sus momentos son nulos y solo queda {2}. {3} se supone a tracción y se aplica en {4}, sobre su recta de acción; cada componente por su brazo. Antihorario positivo.</p>', lista(otras), donde, htmlN(u.n), htmlN(u.n), S.esc(A.T.nodes[u.k].n));
         t += `<div class="eq"><span class="eql">ΣM<sub>${S.esc(on)}</sub> = 0:</span> <span class="rv">${cuerpo(p, false)} = 0</span></div>`;
       } else {
         const ax = p.eje;
-        const dirTxt = ax === 'y' ? 'vertical' : ax === 'x' ? 'horizontal' : 'perpendicular a ellas (⊥)';
-        t = `<h4>${q + 1}. ${htmlN(u.n)}: proyección ${dirTxt}</h4>`;
-        t += `<p class="eqn">${lista(otras)} son paralelas${ax === 'y' ? ' y horizontales' : ax === 'x' ? ' y verticales' : ''}: al proyectar las fuerzas en la dirección ${dirTxt} no aparecen y solo queda ${htmlN(u.n)}.${ax === 'n' ? ' φ: ángulo de cada fuerza con esa dirección.' : ''}</p>`;
+        const dirTxt = ax === 'y' ? 'vertical' : ax === 'x' ? 'horizontal' : _t('perpendicular a ellas (⊥)');
+        t = `<h4>${q + 1}. ${htmlN(u.n)}: ${_t('proyección {0}', dirTxt)}</h4>`;
+        t += _t('<p class="eqn">{0} son paralelas{1}: al proyectar las fuerzas en la dirección {2} no aparecen y solo queda {3}.{4}</p>', lista(otras), ax === 'y' ? ' y horizontales' : ax === 'x' ? ' y verticales' : '', dirTxt, htmlN(u.n), ax === 'n' ? _t(' φ: ángulo de cada fuerza con esa dirección.') : '');
         t += `<div class="eq"><span class="eql">${lhsP(p)} = 0:</span> <span class="rv">${cuerpo(p, false)} = 0</span></div>`;
       }
       if (p.terminos.some((x) => x.f.tipo === 'R')) t += `<div class="eq"><span class="eql" style="visibility:hidden" aria-hidden="true">ΣM = 0:</span> <span class="rv">${cuerpo(p, true)} = 0</span></div>`;
@@ -438,8 +442,8 @@
       const cN = `${S.num(Math.abs(p.c), dc)}·${htmlN(u.n)}`;
       const conoc = Math.abs(p.suma) < 0.5 * Math.pow(10, -dn) ? '' : S.num(p.suma, dn);
       const op = conoc ? `${conoc} ${p.c < 0 ? '−' : '+'} ${cN}` : `${p.c < 0 ? '−' : ''}${cN}`;
-      t += `<div class="eq"><span class="eql">Operando:</span> <span class="rv">${op} = 0</span></div>`;
-      t += `<div class="eq"><span class="eql">Despeje:</span> <span class="rv">${htmlN(u.n)} = ${S.num(-p.suma, dn)} / ${p.c < 0 ? `(${S.num(p.c, dc)})` : S.num(p.c, dc)}</span></div>`;
+      t += `<div class="eq"><span class="eql">${_t('Operando:')}</span> <span class="rv">${op} = 0</span></div>`;
+      t += `<div class="eq"><span class="eql">${_t('Despeje:')}</span> <span class="rv">${htmlN(u.n)} = ${S.num(-p.suma, dn)} / ${p.c < 0 ? `(${S.num(p.c, dc)})` : S.num(p.c, dc)}</span></div>`;
       t += `<div class="eq res"><span class="eql">${htmlN(u.n)} =</span> <span class="rv">${S.num(p.v)} kN <span class="nd-tr">(${trabajo(p.v)})</span></span></div>`;
       h += `<div class="paso conesq sc-paso" id="sc-paso-${q}"><div class="pasot">${t}</div><figure class="pasof">${pasoSVG(e, A, p, R)}</figure></div>`;
     });
@@ -447,30 +451,33 @@
   }
 
   // Bloque completo del método de las secciones.
-  // op: { sel: [índices], aviso, ambos, Tn (método de los nudos, para el contraste) }
+  // op: { sel: [índices], aviso, ambos, Tn (método de los nudos, para el contraste),
+  //       sinCorte (la estructura no admite ningún corte válido de tres barras) }
   function html(e, r, A, R, op) {
     const T = A.T, sel = op.sel;
-    let h = '<div class="box scplan"><h3>Método de las secciones</h3>';
-    h += '<p class="eqn">Se corta la estructura por tres barras, de modo que quede separada en dos partes. Las barras cortadas se sustituyen por sus esfuerzos axiles, supuestos a <b>tracción</b> (salen de la parte, en verde y a trazos; un resultado negativo indica <b>compresión</b>: la fuerza actúa en sentido contrario al supuesto), y se plantea el equilibrio de una de las partes: cada esfuerzo, con una ecuación en la que no aparezcan los otros dos. Los cálculos se hacen con todos los decimales; los valores escritos se redondean.</p>';
+    let h = _t('<div class="box scplan"><h3>Método de las secciones</h3>');
+    h += _t('<p class="eqn">Se corta la estructura por tres barras, de modo que quede separada en dos partes. Las barras cortadas se sustituyen por sus esfuerzos axiles, supuestos a <b>tracción</b> (salen de la parte, en verde y a trazos; un resultado negativo indica <b>compresión</b>: la fuerza actúa en sentido contrario al supuesto), y se plantea el equilibrio de una de las partes: cada esfuerzo, con una ecuación en la que no aparezcan los otros dos. Los cálculos se hacen con todos los decimales; los valores escritos se redondean.</p>');
+    h += _t('<p class="eqn sc-alcance"><b>Alcance del método y de esta aplicación.</b> En general, el método de las secciones admite cualquier corte que separe la estructura en dos partes, siempre que en la parte elegida queden como máximo tres esfuerzos desconocidos y las tres ecuaciones de equilibrio de esa parte sean independientes: por ejemplo, un corte por dos barras, o por más de tres si ya se conocen los esfuerzos de las demás. <b>Esta aplicación solo resuelve cortes de exactamente tres barras</b> que separen la estructura en dos partes, sin que las tres sean paralelas ni concurran en un punto.</p>');
+    if (op.sinCorte) h += _t('<p class="msg wa sc-sincorte">Esta estructura no admite ningún corte válido de tres barras, así que el procedimiento de la aplicación no se puede aplicar. Resuélvela con el método de los nudos.</p>');
     h += `<div class="scsel"><figure class="scfig">${seleccionSVG(e, T, sel, A.ok ? A : null)}</figure><div class="scctl">`;
-    h += `<p class="eqn"><b>Pulsa en el esquema las tres barras del corte</b> (pulsa otra vez una barra para quitarla).${sel.length ? ` Barras del corte: ${sel.map((i, q) => `${q + 1}. ${S.esc(T.G[i].name)}`).join(', ')}.` : ''}${sel.length < 3 ? ` Falta${3 - sel.length > 1 ? 'n' : ''} ${3 - sel.length}.` : ''}</p>`;
+    h += _t('<p class="eqn"><b>Pulsa en el esquema las tres barras del corte</b> (pulsa otra vez una barra para quitarla).{0}{1}</p>', sel.length ? _t(' Barras del corte: {0}.', sel.map((i, q) => `${q + 1}. ${S.esc(T.G[i].name)}`).join(', ')) : '', sel.length < 3 ? ` Falta${3 - sel.length > 1 ? 'n' : ''} ${3 - sel.length}.` : '');
     if (op.aviso) h += `<p class="msg wa sc-aviso">${S.esc(op.aviso)}</p>`;
     if (sel.length === 3 && !A.ok) h += `<p class="msg err sc-motivo">${S.esc(A.motivo)}</p>`;
     if (A.ok) {
-      h += '<div class="scparte"><span class="t">Parte considerada:</span><div class="seg" role="group" aria-label="Parte considerada">' + A.partes.map((pt, s) =>
-        `<button type="button" data-parte="${S.esc(T.nodes[pt[0]].id)}" aria-pressed="${s === A.lado}">Nudos ${pt.map((k) => S.esc(T.nodes[k].n)).join(', ')}${s === A.propuesta ? ' <span class="sc-prop">(más sencilla)</span>' : ''}</button>`).join('') + '</div></div>';
+      h += _t('<div class="scparte"><span class="t">Parte considerada:</span><div class="seg" role="group" aria-label="Parte considerada">') + A.partes.map((pt, s) =>
+        `<button type="button" data-parte="${S.esc(T.nodes[pt[0]].id)}" aria-pressed="${s === A.lado}">Nudos ${pt.map((k) => S.esc(T.nodes[k].n)).join(', ')}${s === A.propuesta ? _t(' <span class="sc-prop">(más sencilla)</span>') : ''}</button>`).join('') + '</div></div>';
       h += A.sinApoyos
-        ? '<p class="eqn">Esta parte no tiene apoyos: <b>no hace falta conocer las reacciones</b> para resolver el corte.</p>'
-        : `<p class="eqn">Esta parte tiene apoyos: entran sus reacciones, ${lista(A.reac.map((x) => htmlR(x.name)))}, calculadas en el apartado 2 (en azul, en su sentido supuesto y con su signo).</p>`;
+        ? _t('<p class="eqn">Esta parte no tiene apoyos: <b>no hace falta conocer las reacciones</b> para resolver el corte.</p>')
+        : _t('<p class="eqn">Esta parte tiene apoyos: entran sus reacciones, {0}, calculadas en el apartado 2 (en azul, en su sentido supuesto y con su signo).</p>', lista(A.reac.map((x) => htmlR(x.name))));
     }
-    if (sel.length) h += '<button type="button" class="btn" id="scnuevo">Nuevo corte</button>';
+    if (sel.length) h += _t('<button type="button" class="btn" id="scnuevo">Nuevo corte</button>');
     h += '</div></div></div>';
     if (!A.ok) return h;
     // pasos
-    h += `<div class="box scpasos"><div class="eqcab"><h3>Corte por ${lista(A.U.map((u) => S.esc(u.n)))}</h3>${R.CONV}</div>`;
+    h += _t('<div class="box scpasos"><div class="eqcab"><h3>Corte por {0}</h3>{1}</div>', lista(A.U.map((u) => S.esc(u.n))), R.CONV);
     const cargas = A.ext.filter((f) => f.tipo === 'F' && Math.abs(f.fx) > 1e-12 && Math.abs(f.fy) > 1e-12);
-    if (cargas.length) h += '<p class="eqn">Componentes de las cargas inclinadas de la parte (x →, y ↑): ' + cargas.map((f) => `${htmlF(f.n)}: F<sub>x</sub> = ${S.num(f.fx)}, F<sub>y</sub> = ${S.num(f.fy)} kN`).join(' · ') + '.</p>';
-    if (A.sensible) h += '<p class="msg wa sc-sensible">Corte muy sensible: las tres barras cortadas casi concurren en un punto (o dos son casi paralelas y la estructura está cerca de poder moverse). Los esfuerzos son correctos para estas coordenadas, pero pequeños cambios de geometría los alteran mucho.</p>';
+    if (cargas.length) h += _t('<p class="eqn">Componentes de las cargas inclinadas de la parte (x →, y ↑): ') + cargas.map((f) => `${htmlF(f.n)}: F<sub>x</sub> = ${S.num(f.fx)}, F<sub>y</sub> = ${S.num(f.fy)} kN`).join(' · ') + '.</p>';
+    if (A.sensible) h += _t('<p class="msg wa sc-sensible">Corte muy sensible: las tres barras cortadas casi concurren en un punto (o dos son casi paralelas y la estructura está cerca de poder moverse). Los esfuerzos son correctos para estas coordenadas, pero pequeños cambios de geometría los alteran mucho.</p>');
     h += pasos(e, A, R);
     // comprobación con las dos ecuaciones que no se han usado
     const sumaTxt = (eje) => {
@@ -480,7 +487,7 @@
       return ts.map((v, i) => (i === 0 ? (v < 0 ? '−' : '') : (v < 0 ? ' − ' : ' + ')) + S.num(Math.abs(v))).join('') || '0';
     };
     const ok = A.comprobacion.ok;
-    h += '<div class="paso"><h4>Comprobación</h4><p class="eqn">Con los tres esfuerzos obtenidos (con su signo), las ecuaciones que no se han usado también se cumplen: las de proyección y la de momentos respecto a otro nudo de la parte (momento de cada fuerza, antihorario positivo).</p>';
+    h += _t('<div class="paso"><h4>Comprobación</h4><p class="eqn">Con los tres esfuerzos obtenidos (con su signo), las ecuaciones que no se han usado también se cumplen: las de proyección y la de momentos respecto a otro nudo de la parte (momento de cada fuerza, antihorario positivo).</p>');
     h += `<div class="eq"><span class="eql">ΣF<sub>x</sub> =</span> <span class="rv">${sumaTxt('x')} = ${S.num(A.comprobacion.sx)} <span class="${ok ? 'okc' : 'malc'}">${ok ? '✓' : '✗'}</span></span></div>`;
     h += `<div class="eq"><span class="eql">ΣF<sub>y</sub> =</span> <span class="rv">${sumaTxt('y')} = ${S.num(A.comprobacion.sy)} <span class="${ok ? 'okc' : 'malc'}">${ok ? '✓' : '✗'}</span></span></div>`;
     // y el equilibrio de momentos respecto a otro nudo de la parte (momento de cada fuerza)
@@ -492,13 +499,13 @@
     const mTxt = mts.map((v, i) => (i === 0 ? (v < 0 ? '−' : '') : (v < 0 ? ' − ' : ' + ')) + S.num(Math.abs(v))).join('') || '0';
     h += `<div class="eq"><span class="eql">ΣM<sub>${S.esc(KM.n)}</sub> =</span> <span class="rv">${mTxt} = ${S.num(A.comprobacion.sm)} <span class="${ok ? 'okc' : 'malc'}">${ok ? '✓' : '✗'}</span></span></div></div>`;
     // resultado y contraste
-    let c = `<p class="eqn"><b>Contraste</b> (no interviene en la resolución): <span class="rv">${A.okMotor ? 'los tres esfuerzos coinciden con el cálculo global de la estructura ✓' : 'no coinciden con el cálculo global de la estructura ✗'}`;
+    let c = _t('<p class="eqn"><b>Contraste</b> (no interviene en la resolución): <span class="rv">{0}', A.okMotor ? _t('los tres esfuerzos coinciden con el cálculo global de la estructura ✓') : _t('no coinciden con el cálculo global de la estructura ✗'));
     if (op.ambos && op.Tn) {
       const okN = A.U.every((u) => op.Tn.J.N[u.i] !== null && Math.abs(op.Tn.J.N[u.i] - A.valx.get(u.i)) <= 1e-8 * Math.max(1, Math.abs(A.valx.get(u.i))));
-      c += okN ? ' y con el método de los nudos ✓' : '; no coinciden con el método de los nudos ✗';
+      c += okN ? _t(' y con el método de los nudos ✓') : _t('; no coinciden con el método de los nudos ✗');
     }
     c += '.</span></p>';
-    h += `<div class="paso conesq"><div class="pasot"><h4>Resultado del corte</h4>${A.U.map((u) => `<div class="eq res"><span class="eql">${htmlN(u.n)} =</span> <span class="rv">${S.num(A.val.get(u.i))} kN <span class="nd-tr">(${trabajo(A.val.get(u.i))})</span></span></div>`).join('')}${c}</div><figure class="pasof rvd">${resultadoSVG(e, A)}</figure></div>`;
+    h += _t('<div class="paso conesq"><div class="pasot"><h4>Resultado del corte</h4>{0}{1}</div><figure class="pasof rvd">{2}</figure></div>', A.U.map((u) => `<div class="eq res"><span class="eql">${htmlN(u.n)} =</span> <span class="rv">${S.num(A.val.get(u.i))} kN <span class="nd-tr">(${trabajo(A.val.get(u.i))})</span></span></div>`).join(''), c, resultadoSVG(e, A));
     h += '</div>';
     return h;
   }

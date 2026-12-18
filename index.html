@@ -23,29 +23,35 @@
 </div></div>
 
 <header class="band hd"><div class="wrap">
-<div><h1>Estructuras articuladas planas. <span class="ver">v1.0</span></h1>
-<p class="sub">Define la estructura, sus apoyos y sus cargas en los nudos, y sigue la resolución paso a paso: reacciones, método de los nudos y método de las secciones.</p></div>
+<div><h1>Estructuras articuladas planas. <span class="ver">v1.1</span></h1>
+<p class="sub" data-t>Define la estructura, sus apoyos y sus cargas en los nudos, y sigue la resolución paso a paso: reacciones, método de los nudos y método de las secciones.</p></div>
+<div class="lsw" id="lsw" role="group"></div>
 </div></header>
 
 <section class="band sec"><div class="wrap">
 <h2 class="stt">1. Definición de la estructura.</h2>
 <div class="ctl">
 <label class="t" for="ejemplo">Ejemplo</label>
-<select id="ejemplo"></select>
+<select id="ejemplo" data-no-t></select>
 <button class="btn" id="clr" type="button">Vaciar</button>
 <button class="btn" id="bhelp" type="button" aria-expanded="false" aria-controls="help" title="Mostrar u ocultar la ayuda"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r=".6"/></svg><span>Ayuda</span></button>
+<label class="chk ctl-oc" id="ocbox"><input type="checkbox" class="ocultar-chk" id="ocultar1" checked><span class="oct"><b>Ocultar resultados para resolver primero a mano</b><small class="och">Los resultados aparecen tapados: pulsa cada valor para descubrirlo, o desmarca esta casilla para verlos todos.</small></span></label>
+<span class="msgrp" id="msgrp"><input id="msname" maxlength="60" placeholder="Nombre para guardar" aria-label="Nombre de la estructura"><button class="btn pri" id="mssave" type="button" title="Guardar en «Mis estructuras» de este navegador">Guardar</button><span class="mscf" id="mscf" role="group" aria-label="Confirmar sobrescritura" hidden><span class="mscq">¿Sobrescribir?</span><button class="btn mscy" id="msyes" type="button">Sí</button><button class="btn" id="msno" type="button">No</button></span><button class="btn ib dl2" id="msdel" type="button" hidden aria-label="Borrar de mis estructuras"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button><span class="mscf" id="msdcf" role="group" aria-label="Confirmar borrado" hidden><span class="mscq del">¿Borrar?</span><button class="btn mscd" id="msdyes" type="button">Sí</button><button class="btn" id="msdno" type="button">No</button></span><span class="mexp"><button class="btn fxb" id="msexp" type="button" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg><span>Exportar</span></button><span class="msmenu" id="msmenu" role="menu" hidden><button type="button" role="menuitem" data-x="svg"><b>Estructura actual · SVG</b><small>Para Inkscape, Illustrator o Rhino, a escala 1:100 y en mm. También se puede volver a importar aquí.</small></button><button type="button" role="menuitem" data-x="one"><b>Estructura actual · JSON</b><small>Solo esta estructura, para volver a abrirla aquí o compartirla.</small></button><button type="button" role="menuitem" data-x="pdf"><b>Ejercicio · PDF</b><small>Enunciado con el esquema acotado y los resultados que elijas, para corregir un ejercicio hecho a mano.</small></button><span class="mssep" role="separator"></span><button type="button" role="menuitem" data-x="json"><b>Todas mis estructuras · JSON</b><small>Copia de seguridad de las guardadas en este navegador, para llevarlas a otro equipo.</small></button></span></span><button class="btn fxb" id="msimpb" type="button" title="Importar una estructura (SVG o JSON) o una copia de seguridad de Mis estructuras (JSON)"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><path d="M12 15V4M7 9l5-5 5 5M5 19h14"/></svg><span>Importar</span></button><input type="file" id="msimp" hidden accept=".json,.svg,application/json,image/svg+xml" aria-label="Importar estructuras (JSON) o una estructura en SVG"></span>
 </div>
+<p class="bmsg" id="bmsg" role="status" hidden></p>
 
 <div id="help" class="help" hidden>
-<div class="hg"><h4>Seleccionar y mover</h4><ul><li>Con «Seleccionar» (columna de la derecha), pulsa un nudo, una barra, un apoyo o una carga: se abre su ventana para editarlo.</li><li>Arrastra un nudo para moverlo; si lo sueltas sobre otro nudo, se unen. Cerca de la vertical o la horizontal de otro nudo, se pega a ella (aparece la línea guía).</li><li>Dos nudos no pueden estar a menos de 0,50 m: si al terminar de mover un nudo queda a menos de esa distancia de otro, se une al más próximo, que conserva su posición y recibe sus barras y cargas (se avisa y se puede deshacer). No se unen si los dos tienen apoyo; un cruce de barras demasiado cerca de un nudo no se admite.</li><li>Arrastra una barra para desplazarla con sus nudos.</li><li>Arrastra un apoyo o una carga hasta otro nudo.</li></ul></div>
-<div class="hg"><h4>Seleccionar varias</h4><ul><li><b>Ctrl+clic</b> o <b>Mayús+clic</b> en barras o nudos los añade o los quita; <b>Mayús+arrastrar el fondo</b> selecciona con un rectángulo. El botón de selección múltiple (junto a «Encuadrar») hace lo mismo sin teclas.</li><li>Arrastra una barra o un nudo de la selección para moverlos todos juntos: las barras seleccionadas conservan su longitud y su orientación (por ejemplo, un cordón entero). Las barras que los unen al resto se estiran.</li><li>Supr borra la selección; Esc la quita.</li></ul></div>
-<div class="hg"><h4>Girar</h4><ul><li>Apoyos y cargas tienen un tirador (círculo) para girarlos, con imán cada 5°. La carga también se pega a la dirección de las barras del nudo y a su perpendicular.</li><li>Con Mayús, giro y movimiento libres, sin imán.</li></ul></div>
-<div class="hg"><h4>Añadir</h4><ul><li>Los botones de la columna de la derecha añaden elementos.</li><li><b>Nudo</b>: pulsa en el dibujo. Sobre una barra, la parte en dos.</li><li><b>Barra</b>: pulsa el nudo inicial y el final (en un punto vacío se crea un nudo). Se encadenan; Esc termina. Si dos barras se cruzan, aparece un nudo en el cruce.</li><li>Referencias: el puntero se pega al punto medio de una barra y, al dibujar una barra, al pie de la perpendicular sobre otra barra o a la perpendicular a una barra del nudo inicial ; también líneas guía horizontales y verticales por los nudos (el último colocado, primero), para poner un nudo a la misma altura o en la misma vertical, incluso sobre otra barra (Mayús las desactiva).</li><li>Cargas y apoyos: ángulo en ejes globales o locales de una barra del nudo (∥ y ⊥).</li><li><b>Apoyos y cargas</b>: pulsa el botón y después un nudo, o arrastra el botón hasta el nudo.</li></ul></div>
-<div class="hg"><h4>Cotas y candados</h4><ul><li>Pulsa una cota para cambiarla: teclea el valor o usa la rueda (0,05 m por paso; con Mayús, 0,50 m): se desplaza lo que está a la derecha o encima. Una cota 0 pone los nudos en la misma vertical u horizontal y la cota desaparece.</li><li>El candado de una cota la bloquea; el de un nudo (en su ventana o en la lista) impide moverlo.</li><li>Una cota entre dos nudos con candado queda fijada.</li></ul></div>
-<div class="hg"><h4>Borrar y deshacer</h4><ul><li>Supr borra lo seleccionado (o ✕). Al borrar un nudo se borran sus barras, su apoyo y sus cargas; si solo llegan a él dos barras, quedan unidas en una barra recta. Al borrar una barra se borran sus nudos sueltos, y dos barras que quedan en línea se unen.</li><li>Ctrl+Z deshace; Ctrl+Y rehace.</li></ul></div>
-<div class="hg"><h4>Vista</h4><ul><li>Rueda del ratón sobre el dibujo, o − y +, para acercar y alejar.</li><li>Arrastra el fondo para desplazar.</li><li>«Encuadrar» muestra toda la estructura.</li></ul></div>
-<div class="hg"><h4>Teclado</h4><ul><li>Flechas: mueven el nudo seleccionado, o la selección múltiple, 0,10 m (con Mayús, 1,00 m).</li><li>Ctrl+A: seleccionar todas las barras.</li><li>V seleccionar · N nudo · B barra · F apoyo fijo · M apoyo móvil · C carga.</li><li>Esc cierra la ventana o vuelve a seleccionar.</li></ul></div>
+<div class="hg"><h4>Seleccionar y mover</h4><ul><li data-t>Con «Seleccionar» (columna de la derecha), pulsa un nudo, una barra, un apoyo o una carga: se abre su ventana para editarlo.</li><li data-t>Arrastra un nudo para moverlo; si lo sueltas sobre otro nudo, se unen. Cerca de la vertical o la horizontal de otro nudo, se pega a ella (aparece la línea guía).</li><li data-t>Dos nudos no pueden estar a menos de 0,50 m: si al terminar de mover un nudo queda a menos de esa distancia de otro, se une al más próximo, que conserva su posición y recibe sus barras y cargas (se avisa y se puede deshacer). No se unen si los dos tienen apoyo; un cruce de barras demasiado cerca de un nudo no se admite.</li><li data-t>Arrastra una barra para desplazarla con sus nudos.</li><li data-t>Arrastra un apoyo o una carga hasta otro nudo.</li></ul></div>
+<div class="hg"><h4>Seleccionar varias</h4><ul><li data-t><b>Ctrl+clic</b> o <b>Mayús+clic</b> en barras o nudos los añade o los quita; <b>Mayús+arrastrar el fondo</b> selecciona con un rectángulo. El botón de selección múltiple (junto a «Encuadrar») hace lo mismo sin teclas.</li><li data-t>Arrastra una barra o un nudo de la selección para moverlos todos juntos: las barras seleccionadas conservan su longitud y su orientación (por ejemplo, un cordón entero). Las barras que los unen al resto se estiran.</li><li data-t>Supr borra la selección; Esc la quita.</li></ul></div>
+<div class="hg"><h4>Girar</h4><ul><li data-t>Apoyos y cargas tienen un tirador (círculo) para girarlos, con imán cada 5°. La carga también se pega a la dirección de las barras del nudo y a su perpendicular.</li><li data-t>Con Mayús, giro y movimiento libres, sin imán.</li></ul></div>
+<div class="hg"><h4>Añadir</h4><ul><li data-t>Los botones de la columna de la derecha añaden elementos.</li><li data-t><b>Nudo</b>: pulsa en el dibujo. Sobre una barra, la parte en dos.</li><li data-t><b>Barra</b>: pulsa el nudo inicial y el final (en un punto vacío se crea un nudo). Se encadenan; Esc termina. Si dos barras se cruzan, aparece un nudo en el cruce.</li><li data-t>Referencias: el puntero se pega al punto medio de una barra y, al dibujar una barra, al pie de la perpendicular sobre otra barra o a la perpendicular a una barra del nudo inicial ; también líneas guía horizontales y verticales por los nudos (el último colocado, primero), para poner un nudo a la misma altura o en la misma vertical, incluso sobre otra barra (Mayús las desactiva).</li><li data-t>Cargas y apoyos: ángulo en ejes globales o locales de una barra del nudo (∥ y ⊥).</li><li data-t><b>Apoyos y cargas</b>: pulsa el botón y después un nudo, o arrastra el botón hasta el nudo.</li></ul></div>
+<div class="hg"><h4>Cotas y candados</h4><ul><li data-t>Pulsa una cota para cambiarla: teclea el valor o usa la rueda (0,05 m por paso; con Mayús, 0,50 m): se desplaza lo que está a la derecha o encima. Una cota 0 pone los nudos en la misma vertical u horizontal y la cota desaparece.</li><li data-t>El candado de una cota la bloquea; el de un nudo (en su ventana o en la lista) impide moverlo.</li><li data-t>Una cota entre dos nudos con candado queda fijada.</li></ul></div>
+<div class="hg"><h4>Borrar y deshacer</h4><ul><li data-t>Supr borra lo seleccionado (o ✕). Al borrar un nudo se borran sus barras, su apoyo y sus cargas; si solo llegan a él dos barras, quedan unidas en una barra recta. Al borrar una barra se borran sus nudos sueltos, y dos barras que quedan en línea se unen.</li><li data-t>Ctrl+Z deshace; Ctrl+Y rehace.</li></ul></div>
+<div class="hg"><h4>Vista</h4><ul><li data-t>Rueda del ratón sobre el dibujo, o − y +, para acercar y alejar.</li><li data-t>Arrastra el fondo para desplazar.</li><li data-t>«Encuadrar» muestra toda la estructura.</li></ul></div>
+<div class="hg"><h4>Teclado</h4><ul><li data-t>Flechas: mueven el nudo seleccionado, o la selección múltiple, 0,10 m (con Mayús, 1,00 m).</li><li data-t>Ctrl+A: seleccionar todas las barras.</li><li data-t>V seleccionar · N nudo · B barra · F apoyo fijo · M apoyo móvil · C carga.</li><li data-t>Esc cierra la ventana o vuelve a seleccionar.</li></ul></div>
 </div>
+
+<div id="exinfo" data-no-t class="exinfo" aria-live="polite" hidden></div>
 
 <div class="ed">
 <div class="fig">
@@ -71,7 +77,7 @@
 </div>
 </div>
 
-<div class="svw"><svg id="sv" role="img" aria-label="Estructura articulada con sus nudos, barras, apoyos y cargas"></svg><div id="pop" role="dialog" aria-label="Editar elemento" hidden></div></div>
+<div class="svw"><svg id="sv" data-no-t role="img" aria-label="Estructura articulada con sus nudos, barras, apoyos y cargas"></svg><div id="pop" data-no-t role="dialog" aria-label="Editar elemento" hidden></div></div>
 <div class="resbar" id="resbar">
 <div class="vw" role="group" aria-label="Resultados en el dibujo"><span>Resultados:</span>
 <button type="button" data-res="mostrar" aria-pressed="true" title="Mostrar u ocultar todos los resultados (para resolver antes el ejercicio a mano)">Mostrar</button>
@@ -79,11 +85,11 @@
 <button type="button" data-res="valores" aria-pressed="true" title="Valor del esfuerzo axil de cada barra (kN, con su signo)">Valores</button>
 <button type="button" data-res="grosor" aria-pressed="false" title="Grosor de cada barra proporcional al valor absoluto de su esfuerzo">Grosor</button>
 </div>
-<div class="leyenda" id="leyenda" aria-label="Leyenda de los resultados"></div>
+<div class="leyenda" id="leyenda" data-no-t aria-label="Leyenda de los resultados"></div>
 </div>
-<p class="rec" id="recuento"></p>
-<div id="iso" aria-live="polite"></div>
-<div id="msgs" aria-live="polite"></div>
+<p class="rec" id="recuento" data-no-t></p>
+<div id="iso" data-no-t aria-live="polite"></div>
+<div id="msgs" data-no-t aria-live="polite"></div>
 </div>
 
 <div class="side">
@@ -99,23 +105,23 @@
 </div>
 </div>
 <div class="listas">
-<div class="box"><h3>Nudos <span class="u">(m)</span></h3><div class="lst" id="lnudos"></div></div>
-<div class="box"><h3>Barras</h3><p class="nota0">Cada barra se nombra con las letras de su nudo inicial y final. θ es su ángulo con la horizontal.</p><div class="lst" id="lbarras"></div></div>
-<div class="box"><h3>Apoyos</h3><div class="lst" id="lapoyos"></div></div>
-<div class="box"><h3>Cargas en los nudos <span class="u">(kN)</span></h3><p class="nota0">θ: dirección de la carga, en sentido antihorario desde el eje x (−90° = hacia abajo).</p><div class="lst" id="lcargas"></div></div>
+<div class="box"><h3>Nudos <span class="u">(m)</span></h3><div class="lst" id="lnudos" data-no-t></div></div>
+<div class="box"><h3>Barras</h3><p class="nota0">Cada barra se nombra con las letras de su nudo inicial y final. θ es su ángulo con la horizontal.</p><div class="lst" id="lbarras" data-no-t></div></div>
+<div class="box"><h3>Apoyos</h3><div class="lst" id="lapoyos" data-no-t></div></div>
+<div class="box"><h3>Cargas en los nudos <span class="u">(kN)</span></h3><p class="nota0">θ: dirección de la carga, en sentido antihorario desde el eje x (−90° = hacia abajo).</p><div class="lst" id="lcargas" data-no-t></div></div>
 </div>
 </div>
 </div>
 
 <div class="res">
-<div class="stth"><h2 class="stt">2. Resultados.</h2><label class="chk"><input type="checkbox" class="ocultar-chk" id="ocultar"> Ocultar resultados para resolver primero a mano</label></div>
+<div class="stth"><h2 class="stt">2. Resultados.</h2><label class="chk"><input type="checkbox" class="ocultar-chk" id="ocultar" checked> Ocultar resultados para resolver primero a mano</label></div>
 <p class="rvnote">Los resultados están tapados y el dibujo de la estructura no muestra ninguno. Pulsa sobre cada valor o figura para descubrirlo cuando ya lo hayas calculado.</p>
-<div id="res" aria-live="polite"></div>
+<div id="res" data-no-t aria-live="polite"></div>
 </div>
 </div></section>
 
 <section class="band sec ndsec" id="ndsec" data-metodo="nudos"><div class="wrap">
-<div class="stth"><h2 class="stt">3. Esfuerzos en las barras: método de los nudos y método de las secciones.</h2><label class="chk"><input type="checkbox" class="ocultar-chk" id="ocultar3"> Ocultar resultados para resolver primero a mano</label></div>
+<div class="stth"><h2 class="stt">3. Esfuerzos en las barras: método de los nudos y método de las secciones.</h2><label class="chk"><input type="checkbox" class="ocultar-chk" id="ocultar3" checked> Ocultar resultados para resolver primero a mano</label></div>
 <div class="seg metsel" role="group" aria-label="Método de resolución">
 <button type="button" data-metodo="nudos" aria-pressed="true">Método de los nudos</button>
 <button type="button" data-metodo="secciones" aria-pressed="false">Método de las secciones</button>
@@ -123,20 +129,25 @@
 </div>
 <p class="rvnote">Los resultados están tapados. Pulsa sobre cada valor o figura para descubrirlo cuando ya lo hayas calculado.</p>
 <p class="eqn ndintro">Estructura articulada: barras rectas articuladas en sus extremos y cargas solo en los nudos. Cada barra trabaja solo a axil. Las reacciones son las del apartado 2.</p>
-<div id="nudos" aria-live="polite"></div>
-<div id="secciones" aria-live="polite"></div>
+<div id="nudos" data-no-t aria-live="polite"></div>
+<div id="secciones" data-no-t aria-live="polite"></div>
 </div></section>
 
 <section class="band th" id="teoria" aria-labelledby="teoria-t"><div class="wrap">
 <h2 id="teoria-t" class="stt">La teoría en una página.</h2>
-<div class="thg" id="teoria-c"></div>
+<div class="thg" id="teoria-c" data-no-t></div>
 </div></section>
 
 <footer class="band ft"><div class="wrap">
-<p class="aviso">Aplicación realizada por Pepe Vázquez-Rodríguez, con Claude como principal desarrollador y ChatGPT como supervisor del trabajo, como herramienta de aprendizaje para el estudiantado de la materia Fundamentos Físicos para la Arquitectura 1 de la Escuela Técnica Superior de Arquitectura de A Coruña.<br>Los resultados que aparecen en pantalla deben ser revisados con cuidado por el usuario de acuerdo con la documentación compartida por el profesor en el campus virtual y en el equipo de Teams de la materia.<br><span class="mut">Unidades: kN y m. Estructuras articuladas planas isostáticas: barras rectas articuladas en sus dos extremos, apoyos fijos y móviles (también inclinados) y cargas puntuales en los nudos. Esfuerzos solo axiles.</span></p>
+<p class="aviso" data-t>Aplicación realizada por Pepe Vázquez-Rodríguez, con Claude como principal desarrollador y ChatGPT como supervisor del trabajo, como herramienta de aprendizaje para el estudiantado de la materia Fundamentos Físicos para la Arquitectura 1 de la Escuela Técnica Superior de Arquitectura de A Coruña.<br>Los resultados que aparecen en pantalla deben ser revisados con cuidado por el usuario de acuerdo con la documentación compartida por el profesor en el campus virtual y en el equipo de Teams de la materia.<br><span class="mut">Unidades: kN y m. Estructuras articuladas planas isostáticas: barras rectas articuladas en sus dos extremos, apoyos fijos y móviles (también inclinados) y cargas puntuales en los nudos. Esfuerzos solo axiles.</span></p>
 <div class="fab"><a href="https://fabacademy.org/2025/labs/aindustriosa/students/pepe-vazquez/" target="_blank" rel="noopener" title="Fab Academy: Pepe Vázquez-Rodríguez"><img class="lgi" src="img/logo-fabacademy.png" alt="Logotipo de Pepe Vázquez-Rodríguez en Fab Academy" width="52" height="52"></a><span class="fabt"><span class="pv">Pepe Vázquez-Rodríguez © 2026</span><span class="lic">Licencia MIT. Los logotipos institucionales pertenecen a sus respectivos titulares y no están incluidos en esta licencia.</span></span><button type="button" class="thm" id="thm" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Modo oscuro</span></button></div>
 </div></footer>
 
+<div class="pdfdlg" id="pdfdlg" hidden><div class="pdfbox" role="dialog" aria-modal="true" aria-labelledby="pdft"><h3 id="pdft">PDF del ejercicio</h3><p class="pdfi">El enunciado incluye el esquema acotado de la estructura, sus apoyos y sus cargas, y lo que se pide. A continuación se añaden los apartados de la solución que marques.</p><label><input type="checkbox" data-pb="R"> <span>Reacciones y ecuaciones de equilibrio</span></label><label><input type="checkbox" data-pb="N"> <span>Método de los nudos, en el orden elegido</span></label><label><input type="checkbox" data-pb="S"> <span>Método de las secciones, con el corte y la parte elegidos</span></label><label><input type="checkbox" data-pb="T"> <span>Tabla de axiles y esquema final de tracción, compresión y barras nulas</span></label><p class="pdfi" id="pdfon" data-no-t></p><p class="pdfe" id="pdferr" role="alert" data-no-t></p><div class="pdfb"><button type="button" class="btn" id="pdfno">Cancelar</button><button type="button" class="btn pri" id="pdfgo">Generar PDF</button></div></div></div>
+<div class="pdfdlg" id="svgdlg" hidden><div class="pdfbox svgbox" role="dialog" aria-modal="true" aria-labelledby="svgt"><h3 id="svgt">Importar un dibujo SVG</h3><p class="pdfi" id="svgnom" data-no-t></p><div class="svgprev" id="svgprev" data-no-t></div><label class="svgesc"><span>Escala del dibujo</span> <select id="svgesc"></select></label><p class="pdfi" id="svginfo" data-no-t></p><p class="pdfe" id="svgerr" role="alert" data-no-t></p><div class="pdfb"><button type="button" class="btn" id="svgno">Cancelar</button><button type="button" class="btn pri" id="svggo">Abrir en el editor</button></div></div></div>
+<script src="js/i18n.js"></script>
+<script src="js/idiomas/gl.js"></script>
+<script src="js/idiomas/en.js"></script>
 <script src="js/nucleo/geometria.js"></script>
 <script src="js/editor/modelo.js"></script>
 <script src="js/nucleo/motor.js"></script>
@@ -153,6 +164,9 @@
 <script src="js/graficos/secciones.js"></script>
 <script src="js/graficos/teoria.js"></script>
 <script src="datos/ejemplos.js"></script>
+<script src="js/archivos/formato.js"></script>
+<script src="js/archivos/fuente-pdf.js"></script>
+<script src="js/archivos/pdf.js"></script>
 <script src="js/editor/editor.js"></script>
 <script src="js/editor/paneles.js"></script>
 <script src="js/app.js"></script>

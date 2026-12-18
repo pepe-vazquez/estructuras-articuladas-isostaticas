@@ -19,6 +19,8 @@
    ===================================================================== */
 (function (raiz) {
   'use strict';
+  // Textos en el idioma elegido (js/i18n.js); sin ese módulo, en castellano.
+  const _t = (s, ...a) => (raiz.EA && raiz.EA.I18n ? raiz.EA.I18n.t(s, ...a) : (a.length ? String(s).replace(/\{(\d+)\}/g, (m, i) => (a[i] != null ? a[i] : m)) : s));
 
   const Nudos = (raiz.EA && raiz.EA.Nudos) || require('./nudos.js');
 
@@ -70,19 +72,19 @@
   // Validación del corte (índices de barra) y partes. Devuelve { ok, motivo, partes, ladoDe }.
   function validar(T, corte) {
     const { G, nodes } = T, n = nodes.length, nombre = (i) => G[i].name;
-    if (corte.length !== 3) return { ok: false, faltan: Math.max(0, 3 - corte.length), motivo: corte.length < 3 ? null : 'El corte debe tener exactamente tres barras.' };
+    if (corte.length !== 3) return { ok: false, faltan: Math.max(0, 3 - corte.length), motivo: corte.length < 3 ? null : _t('El corte debe tener exactamente tres barras.') };
     // partes al quitar las barras cortadas
     const cs = new Set(corte), par = [...Array(n).keys()];
     const fd = (x) => (par[x] === x ? x : (par[x] = fd(par[x])));
     G.forEach((g) => { if (!cs.has(g.i)) par[fd(g.a)] = fd(g.b); });
     const comps = new Map();
     for (let k = 0; k < n; k += 1) { const r0 = fd(k); if (!comps.has(r0)) comps.set(r0, []); comps.get(r0).push(k); }
-    if (comps.size < 2) return { ok: false, motivo: 'El corte no separa la estructura en dos partes: al quitar esas tres barras sigue unida.' };
-    if (comps.size > 2) return { ok: false, motivo: `El corte deja la estructura en ${comps.size} trozos, no en dos.` };
+    if (comps.size < 2) return { ok: false, motivo: _t('El corte no separa la estructura en dos partes: al quitar esas tres barras sigue unida.') };
+    if (comps.size > 2) return { ok: false, motivo: _t('El corte deja la estructura en {0} trozos, no en dos.', comps.size) };
     const partes = [...comps.values()];
     const ladoDe = (k) => (partes[0].includes(k) ? 0 : 1);
     const mal = corte.filter((i) => ladoDe(G[i].a) === ladoDe(G[i].b));
-    if (mal.length) return { ok: false, motivo: `La barra ${nombre(mal[0])} tiene sus dos extremos en la misma parte: no une las dos partes del corte.` };
+    if (mal.length) return { ok: false, motivo: _t('La barra {0} tiene sus dos extremos en la misma parte: no une las dos partes del corte.', nombre(mal[0])) };
     // barras paralelas: se admiten dos paralelas (no alineadas) con la tercera no paralela;
     // las tres paralelas, no (decisión del profesor)
     const P0 = (i) => nodes[G[i].a];
@@ -92,11 +94,11 @@
         if (Math.abs(cruz(g.ux, g.uy, h.ux, h.uy)) >= 1e-9) continue;
         const na = nombre(corte[a]), nb = nombre(corte[b]);
         if (Math.abs(cruz(P0(corte[b]).x - P0(corte[a]).x, P0(corte[b]).y - P0(corte[a]).y, g.ux, g.uy)) < 1e-9) {
-          return { ok: false, motivo: `Las barras ${na} y ${nb} están en la misma recta: sus esfuerzos no se pueden obtener por separado.` };
+          return { ok: false, motivo: _t('Las barras {0} y {1} están en la misma recta: sus esfuerzos no se pueden obtener por separado.', na, nb) };
         }
 
         const t = corte.find((i) => i !== corte[a] && i !== corte[b]);
-        if (Math.abs(cruz(g.ux, g.uy, G[t].ux, G[t].uy)) < 1e-9) return { ok: false, motivo: 'Las tres barras cortadas son paralelas: sus esfuerzos no se pueden obtener por separado.' };
+        if (Math.abs(cruz(g.ux, g.uy, G[t].ux, G[t].uy)) < 1e-9) return { ok: false, motivo: _t('Las tres barras cortadas son paralelas: sus esfuerzos no se pueden obtener por separado.') };
       }
     }
     // no concurrentes
@@ -106,12 +108,12 @@
     const enRecta = (i) => Math.abs(cruz(X.x - P(i).x, X.y - P(i).y, G[i].ux, G[i].uy)) < 1e-7 * tam;
     if (corte.every(enRecta)) {
       const nd = nodes.find((p) => Math.hypot(p.x - X.x, p.y - X.y) < 1e-7 * tam);
-      return { ok: false, motivo: `Las rectas de las tres barras cortadas concurren en ${nd ? 'el nudo ' + nd.n : 'un mismo punto'}: sus tres esfuerzos no se pueden obtener por separado.` };
+      return { ok: false, motivo: _t('Las rectas de las tres barras cortadas concurren en {0}: sus tres esfuerzos no se pueden obtener por separado.', nd ? 'el nudo ' + nd.n : _t('un mismo punto')) };
     }
     // independencia de las tres ecuaciones (ΣFx, ΣFy, ΣM respecto a un punto cualquiera)
     const O = nodes[0];
     const A = [corte.map((i) => G[i].ux), corte.map((i) => G[i].uy), corte.map((i) => cruz(P(i).x - O.x, P(i).y - O.y, G[i].ux, G[i].uy))];
-    if (rango(A) < 3) return { ok: false, motivo: 'Las tres ecuaciones de equilibrio de la parte no son independientes: el corte no permite obtener los tres esfuerzos.' };
+    if (rango(A) < 3) return { ok: false, motivo: _t('Las tres ecuaciones de equilibrio de la parte no son independientes: el corte no permite obtener los tres esfuerzos.') };
     return { ok: true, partes, ladoDe };
   }
 
@@ -227,7 +229,17 @@
     };
   }
 
-  const Secciones = { analizar, validar, propuesta, lineX, terminosMomento, rango };
+  // ¿Hay algún corte válido de tres barras? Solo informa (aviso al estudiante); no cambia el
+  // procedimiento. Se prueban las ternas de barras hasta encontrar la primera válida.
+  function hayCorte(T) {
+    const b = T.G.length;
+    for (let i = 0; i < b; i += 1) for (let j = i + 1; j < b; j += 1) for (let k = j + 1; k < b; k += 1) {
+      if (validar(T, [T.G[i].i, T.G[j].i, T.G[k].i]).ok) return true;
+    }
+    return false;
+  }
+
+  const Secciones = { analizar, validar, propuesta, lineX, terminosMomento, rango, hayCorte };
 
   raiz.EA = raiz.EA || {};
   raiz.EA.Secciones = Secciones;

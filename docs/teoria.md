@@ -10,6 +10,8 @@
 
 La aplicación no tiene sistema de idiomas. Solo *Ejes principales de inercia* tiene selector; *Diagramas de esfuerzos* está en castellano. Pepe eligió **solo castellano por ahora**. Los textos están reunidos en `js/graficos/teoria.js`, para poder traducirlos más adelante.
 
+*Actualización v1.1:* la aplicación ya tiene castellano, gallego e inglés (como la de inercias) y la teoría está traducida a los tres idiomas (ver `docs/idiomas-examenes-archivos.md`).
+
 ## Cómo se presenta
 
 - **Estilo.** Se siguen los criterios de *Ejes principales de inercia*:
