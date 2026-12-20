@@ -4,7 +4,7 @@
 
 Aplicación web interactiva para definir estructuras articuladas planas isostáticas y estudiar su resolución paso a paso: reacciones, método de los nudos y método de las secciones. Se ha preparado como herramienta de aprendizaje para el estudiantado de la materia **Fundamentos Físicos para la Arquitectura 1** de la Escuela Técnica Superior de Arquitectura de A Coruña (Universidade da Coruña).
 
-**Abrir la aplicación:** https://pepe-vazquez.github.io/estructuras-articuladas-isostaticas/
+**Abrir la aplicación:** pepe-vazquez.github.io/estructuras-articuladas-isostaticas/
 
 Es una web estática: no necesita instalación ni conexión a ningún servidor propio. Funciona en cualquier navegador actual, en ordenador, tableta o móvil, y también abriendo `index.html` directamente desde el disco.
 
