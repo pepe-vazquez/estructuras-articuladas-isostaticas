@@ -62,6 +62,10 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .gie a { display: block; border-radius: 6px; }
 .gie a:hover img { outline: 2px solid var(--p); outline-offset: 2px; }
 .gie img { display: block; width: 52px; height: 52px; border-radius: 6px; }
+.gie .ir-apps { display: block; flex: none; width: 52px; height: 52px; color: var(--mut); }
+.gie .ir-apps:hover { outline: 2px solid var(--p); outline-offset: 2px; }
+.gie .ir-apps svg { display: block; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; } .gie .ir-apps circle { fill: var(--bg); stroke-width: 1.7; }
+@media (min-width: 700px) { .gie > .wrap { flex-wrap: nowrap !important; } .gie p { flex: 1 1 0; } .gie .lg { flex: none; } }
 
 /* cabecera */
 .hd { padding-bottom: 8px; }

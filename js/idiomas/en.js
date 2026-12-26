@@ -509,6 +509,7 @@
     "M y V son el momento flector y el cortante de la viga equivalente, no de las barras: cada barra de la cercha solo trabaja a axil.": "M and V are the bending moment and shear force of the equivalent beam, not of the members: each truss member carries only axial force.",
     "Estructuras articuladas planas": "Plane pin-jointed structures",
     "Grupo de innovación educativa: Diseño de Estructuras Arquitectónicas. Escuela Técnica Superior de Arquitectura. Universidade da Coruña. Diciembre 2026.": "Educational innovation group: Design of Architectural Structures. School of Architecture. Universidade da Coruña. December 2026.",
+    "Volver a todas las aplicaciones": "Back to all the apps",
     "Departamento (DCEACA)": "Department (DCEACA)",
     "Logotipo del Departamento": "Department logo",
     "ETSAC": "ETSAC",

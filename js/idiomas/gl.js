@@ -509,6 +509,7 @@
     "M y V son el momento flector y el cortante de la viga equivalente, no de las barras: cada barra de la cercha solo trabaja a axil.": "M e V son o momento flector e o cortante da viga equivalente, non das barras: cada barra da cercha só traballa a axial.",
     "Estructuras articuladas planas": "Estruturas articuladas planas",
     "Grupo de innovación educativa: Diseño de Estructuras Arquitectónicas. Escuela Técnica Superior de Arquitectura. Universidade da Coruña. Diciembre 2026.": "Grupo de innovación educativa: Deseño de Estruturas Arquitectónicas. Escola Técnica Superior de Arquitectura. Universidade da Coruña. Decembro 2026.",
+    "Volver a todas las aplicaciones": "Volver a todas as aplicacións",
     "Departamento (DCEACA)": "Departamento (DCEACA)",
     "Logotipo del Departamento": "Logotipo do Departamento",
     "ETSAC": "ETSAC",
