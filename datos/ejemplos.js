@@ -7,6 +7,7 @@
              respecto a la horizontal (90 = vertical)
      cargas: ['nudo', P, θ]   θ: dirección de la fuerza, antihorario desde x
              (−90 = hacia abajo, 0 = hacia la derecha)
+     antes:  nombre anterior (opcional), para reconocer los ejercicios ya guardados
      nota:   texto opcional (enunciado o descripción) que se muestra junto al editor
      enunciado, aclaraciones, ocultar: en los exámenes, enunciado adaptado, notas docentes
              (aparte) y resultados ocultos al abrir
@@ -65,7 +66,8 @@
     },
     {
       grupo: 'Cerchas',
-      nombre: 'Cercha triarticulada (dos partes unidas por una rótula)',
+      nombre: 'Cercha triarticulada (dos subestructuras unidas por una rótula)',
+      antes: 'Cercha triarticulada (dos partes unidas por una rótula)',
       nudos: [['A', 0, 0], ['B', 9, 0], ['C', 4.5, 2.5], ['D', 3, 0], ['E', 1.5, 2.5], ['F', 7.5, 2.5], ['G', 6, 0]],
       barras: [['A', 'D'], ['A', 'E'], ['D', 'E'], ['E', 'C'], ['D', 'C'],
                ['B', 'G'], ['B', 'F'], ['G', 'F'], ['F', 'C'], ['G', 'C']],
@@ -83,8 +85,9 @@
     },
     {
       grupo: 'Estructuras compuestas',
-      nombre: 'Tres partes unidas por dos articulaciones (examen de 2002)',
-      nota: 'Cercha de examen (2002): tres partes rígidas unidas por dos articulaciones interiores, con apoyos fijos en los dos extremos, un apoyo móvil de reacción horizontal y una carga de 30 kN. Las letras de los nudos no son las del enunciado: la aplicación las asigna según su posición.',
+      nombre: 'Tres subestructuras unidas por dos articulaciones (examen de 2002)',
+      antes: 'Tres partes unidas por dos articulaciones (examen de 2002)',
+      nota: 'Cercha de examen (2002): tres subestructuras rígidas unidas por dos articulaciones interiores, con apoyos fijos en los dos extremos, un apoyo móvil de reacción horizontal y una carga de 30 kN. Las letras de los nudos no son las del enunciado: la aplicación las asigna según su posición.',
       nudos: [['A', 0, 0], ['P', 0, 3], ['Q', 0.8, 2.4], ['B', 2, 6], ['F', 5, 6], ['G', 8, 6], ['H', 11, 6], ['C', 14, 6],
               ['I', 5, 4.5], ['J', 8, 3], ['K', 11, 4.5], ['D', 16, 3], ['R', 15.2, 2.4], ['E', 16, 0]],
       barras: [['A', 'P'], ['P', 'B'], ['A', 'Q'], ['Q', 'B'], ['P', 'Q'],

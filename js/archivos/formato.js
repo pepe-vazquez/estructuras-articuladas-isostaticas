@@ -244,8 +244,8 @@
       const ang = Math.atan2(uy, ux);
       const p1 = [x2 - h * Math.cos(ang - 0.38), y2 - h * Math.sin(ang - 0.38)], p2 = [x2 - h * Math.cos(ang + 0.38), y2 - h * Math.sin(ang + 0.38)];
       const nom = M.nombreCarga(e, c);
-      cargas.push(`<g id="carga-${xesc(nom)}" data-P="${f4(c.P)}" data-angulo="${f4(c.angulo)}">${ln([x0, y0], [x2 - ux * h * 0.7, y2 - uy * h * 0.7])}<path d="M${f4(x2)} ${f4(y2)}L${f4(p1[0])} ${f4(p1[1])}L${f4(p2[0])} ${f4(p2[1])}Z" fill="#c2185b" stroke="none"/></g>`);
-      rotulos.push(tx(x0 - ux * 1.5, y0 - uy * 1.5 + 1.2, `${S.subindice(nom)} = ${S.numCorto(c.P)} kN`, ' text-anchor="middle" fill="#c2185b"'));
+      cargas.push(`<g id="carga-${xesc(nom)}" data-P="${f4(c.P)}" data-angulo="${f4(c.angulo)}">${ln([x0, y0], [x2 - ux * h * 0.7, y2 - uy * h * 0.7])}<path d="M${f4(x2)} ${f4(y2)}L${f4(p1[0])} ${f4(p1[1])}L${f4(p2[0])} ${f4(p2[1])}Z" fill="#0b7285" stroke="none"/></g>`);
+      rotulos.push(tx(x0 - ux * 1.5, y0 - uy * 1.5 + 1.2, `${S.subindice(nom)} = ${S.numCorto(c.P)} kN`, ' text-anchor="middle" fill="#0b7285"'));
     });
     e.nudos.forEach((n) => rotulos.push(tx(X(n.x) + 1.6, Y(n.y) - 1.6, n.nombre, ' font-weight="700"')));
     // cotas: cadena horizontal debajo y vertical a la izquierda
@@ -276,7 +276,7 @@
       capa('barras', _t('BARRAS'), 'fill="none" stroke="#1d3f73" stroke-width="0.7" stroke-linecap="round"', barras) +
       capa('nudos', _t('NUDOS'), 'fill="#ffffff" stroke="#1d3f73" stroke-width="0.35"', nudos) +
       capa('apoyos', _t('APOYOS'), 'fill="none" stroke="#16191d" stroke-width="0.3"', apoyos) +
-      capa('cargas', _t('CARGAS'), 'fill="none" stroke="#c2185b" stroke-width="0.4"', cargas) +
+      capa('cargas', _t('CARGAS'), 'fill="none" stroke="#0b7285" stroke-width="0.4"', cargas) +
       capa('cotas', _t('COTAS'), 'fill="#5b626b" stroke="#5b626b" stroke-width="0.18" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.6"', cotas) +
       capa('rotulos', _t('RÓTULOS'), 'fill="#16191d" stroke="none" font-family="DejaVu Sans, Arial, sans-serif" font-size="3"', rotulos) +
       (valores.length ? capa('axiles', _t('AXILES'), 'stroke="none" font-family="DejaVu Sans, Arial, sans-serif" font-size="2.5"', valores) : '') +

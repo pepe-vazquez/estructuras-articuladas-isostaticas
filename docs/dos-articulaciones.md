@@ -1,6 +1,6 @@
 # Equilibrio con dos articulaciones interiores (v.11.2)
 
-Prueba: la cercha del examen de 2002, ya en la biblioteca de ejemplos («Estructuras compuestas · Tres partes unidas por dos articulaciones (examen de 2002)»). La carga se introduce directamente en el nudo (30 kN); la polea queda fuera.
+Prueba: la cercha del examen de 2002, ya en la biblioteca de ejemplos («Estructuras compuestas · Tres subestructuras unidas por dos articulaciones (examen de 2002)»). La carga se introduce directamente en el nudo (30 kN); la polea queda fuera.
 
 ## Qué admitía la versión anterior
 Con más de tres reacciones, el apartado 2 separaba la estructura por sus rótulas. Cada rótula daba una ecuación de momentos nulos de una parte, sin fuerzas de enlace: con cinco reacciones bastaban las tres globales y las dos de las rótulas. El motor ya resolvía bien esta cercha (Ax = 5, Ay = 15, Ex = −5, Ey = 15, Dx = 0 kN). Lo que faltaba era la presentación por cuerpos con las fuerzas de enlace. Ese procedimiento se conserva para una sola articulación (la triarticulada) y para cualquier caso en que la nueva presentación no sea aplicable.

@@ -988,7 +988,7 @@ const fallos = [];
     assert.match(t, /RAx = −9,42 kN · hacia la izquierda/);
     assert.ok(await p.locator('#res .paso svg.croquis').count() >= 4, 'un esquema en cada paso');
     assert.strictEqual(await p.locator('#res .pasof .mpt').evaluateAll((l) => l.filter((x) => !x.closest('.rv-plan')).length), 2, 'monigote en ΣM y en la comprobación');
-    assert.ok(await p.locator('#res .pasof .cr-k').count() > 0, 'reacciones ya calculadas en azul');
+    assert.ok(await p.locator('#res .pasof .cr-k').count() > 0, 'reacciones ya calculadas en violeta');
     assert.strictEqual(await p.locator('#res .esqfinal svg.croquis').count(), 1);
     assert.match(await p.textContent('#res .esqfinal'), /RC = 12,85 kN/);
     assert.ok(await p.locator('#res .esqfinal .cr-ctt').count() > 0, 'cotas en el esquema final');
@@ -999,7 +999,7 @@ const fallos = [];
     await cargar(5);
     const t = await p.textContent('#res');
     assert.match(t, /Hay r = 4 reacciones y solo tres ecuaciones/);
-    assert.match(t, /Rótula en F: ΣMF = 0 con las fuerzas de la parte de la derecha/);
+    assert.match(t, /Rótula en F: ΣMF = 0 con las fuerzas de la subestructura de la derecha/);
     assert.ok(await p.locator('#res .pasof svg.croquis .cr-bd').count() > 0, 'la otra parte a trazos');
     assert.ok(await p.locator('#res .pasof svg.croquis .cr-art').count() > 0, 'rótula marcada');
     assert.strictEqual(await p.locator('#res .eq.res').count() >= 4, true);
@@ -1162,7 +1162,7 @@ const fallos = [];
   const color = (sel, prop) => p.evaluate(([s0, pr]) => { const el = document.querySelector(s0); return el ? getComputedStyle(el)[pr] : null; }, [sel, prop]);
   const colorVar = (v) => p.evaluate((v0) => { const d = document.createElement('div'); d.style.color = `var(${v0})`; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }, v);
 
-  await prueba('método de los nudos: pasos, esquema numerado, cargas en cian, reacciones en azul y polígono', async () => {
+  await prueba('método de los nudos: pasos, esquema numerado, cargas en verde azulado, reacciones en violeta y polígono', async () => {
     await cargar(3);
     const n = await p.$$eval('#nudos .nd-paso', (l) => l.length);
     const e0 = await estado();
@@ -1813,15 +1813,15 @@ const fallos = [];
   // ---------- v1.0: ejemplo cargado, ocultar junto al selector y alcance de secciones ----------
   await prueba('ejemplo cargado: nombre y enunciado junto al editor; al modificarlo se indica; al deshacer vuelve', async () => {
     await cargar(7);
-    assert.match(await p.textContent('#exinfo'), /^Ejemplo Tres partes unidas por dos articulaciones \(examen de 2002\)/);
+    assert.match(await p.textContent('#exinfo'), /^Ejemplo Tres subestructuras unidas por dos articulaciones \(examen de 2002\)/);
     assert.match(await p.textContent('#exinfo .exnota'), /Cercha de examen \(2002\)/);
     assert.strictEqual(await p.$eval('#ejemplo', (s) => s.value), '');
     await p.evaluate(() => { const d = EA.app.doc; const e = JSON.parse(JSON.stringify(d.estado)); e.cargas[0].P = 20; d.aplicar ? d.reemplazar(e) : 0; EA.app.actualizar(false); });
     await fotograma();
-    assert.match(await p.textContent('#exinfo'), /^Modificación del ejemplo Tres partes/);
+    assert.match(await p.textContent('#exinfo'), /^Modificación del ejemplo Tres subestructuras/);
     assert.ok(await p.$eval('#exinfo', (x) => x.classList.contains('mod')));
     await p.click('#undo'); await fotograma();
-    assert.match(await p.textContent('#exinfo'), /^Ejemplo Tres partes/);
+    assert.match(await p.textContent('#exinfo'), /^Ejemplo Tres subestructuras/);
     await cargar(0);
     assert.strictEqual(await p.textContent('#exinfo .exn b'), 'Triángulo con carga en el vértice');
     assert.strictEqual(await p.$('#exinfo .exnota'), null, 'sin enunciado');

@@ -71,9 +71,9 @@
 
   // Devuelve { ok, motivo } o { ok, partes: [extremo, central, extremo], rotulas: [id, id] }.
   function descomponer(e) {
-    if (e.nudos.length < 3 || !e.barras.length) return { ok: false, motivo: _t('no hay partes que separar') };
+    if (e.nudos.length < 3 || !e.barras.length) return { ok: false, motivo: _t('no hay subestructuras que separar') };
     const B = bloques(e);
-    if (B.length !== 3) return { ok: false, motivo: (B.length === 1 ? _t('la estructura no se separa en tres partes por dos articulaciones interiores (tiene {0} parte)', B.length) : _t('la estructura no se separa en tres partes por dos articulaciones interiores (tiene {0} partes)', B.length)) };
+    if (B.length !== 3) return { ok: false, motivo: (B.length === 1 ? _t('la estructura no se separa en tres subestructuras por dos articulaciones interiores (tiene {0} subestructura)', B.length) : _t('la estructura no se separa en tres subestructuras por dos articulaciones interiores (tiene {0} subestructuras)', B.length)) };
     const partes = B.map((bs) => {
       const ids = new Set();
       bs.forEach((b) => { ids.add(b.a); ids.add(b.b); });
@@ -83,12 +83,12 @@
     const cuenta = new Map();
     partes.forEach((p) => p.ids.forEach((id) => cuenta.set(id, (cuenta.get(id) || 0) + 1)));
     const comp = [...cuenta].filter(([, c]) => c > 1);
-    if (comp.length !== 2 || comp.some(([, c]) => c !== 2)) return { ok: false, motivo: _t('las partes no forman una cadena unida por dos articulaciones') };
+    if (comp.length !== 2 || comp.some(([, c]) => c !== 2)) return { ok: false, motivo: _t('las subestructuras no forman una cadena unida por dos articulaciones') };
     const central = partes.find((p) => comp.every(([id]) => p.ids.has(id)));
-    if (!central) return { ok: false, motivo: _t('ninguna parte contiene las dos articulaciones') };
+    if (!central) return { ok: false, motivo: _t('ninguna subestructura contiene las dos articulaciones') };
     const ext = partes.filter((p) => p !== central);
-    if (ext.some((p) => comp.filter(([id]) => p.ids.has(id)).length !== 1)) return { ok: false, motivo: _t('las partes no forman una cadena') };
-    for (const p of partes) if (!rigida(e, p.ids, p.lista)) return { ok: false, motivo: _t('alguna de las partes no es rígida por sí sola') };
+    if (ext.some((p) => comp.filter(([id]) => p.ids.has(id)).length !== 1)) return { ok: false, motivo: _t('las subestructuras no forman una cadena') };
+    for (const p of partes) if (!rigida(e, p.ids, p.lista)) return { ok: false, motivo: _t('alguna de las subestructuras no es rígida por sí sola') };
     const rot = comp.map(([id]) => id);
     if (e.apoyos.some((a) => rot.includes(a.nudo))) return { ok: false, motivo: _t('hay un apoyo en una articulación interior') };
     // orden de presentación (solo para nombrar): los extremos por la x de su centro

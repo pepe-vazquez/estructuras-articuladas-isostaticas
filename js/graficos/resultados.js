@@ -300,8 +300,8 @@
     if (p.metodo === 'rotulas') {
       const y = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + _t(' y ') + l[l.length - 1] : l[0]);
       h += _t('<p class="eqn"><b>Hay r = {0} reacciones y solo tres ecuaciones de equilibrio global.</b> Como en los pórticos triarticulados, la estructura se separa por {1}: ', p.r, p.rotulas.length > 1 ? _t('sus rótulas') : _t('su rótula')) +
-        p.rotulas.map((x) => _t('en {0} se unen las partes {1}, que solo están unidas en ese nudo', S.esc(x.rotula), y(x.partes.map(S.esc)))).join('; ') +
-        _t('. Cada parte es un sólido libre al que la otra solo transmite una fuerza que pasa por la rótula: el momento en la rótula de las fuerzas de una parte es nulo, y eso da las ecuaciones que faltan. En el esquema de cada una, la otra parte va a trazos.</p>');
+        p.rotulas.map((x) => _t('en {0} se unen las subestructuras {1}, que solo están unidas en ese nudo', S.esc(x.rotula), y(x.partes.map(S.esc)))).join('; ') +
+        _t('. Cada subestructura es un sólido libre al que la otra solo transmite una fuerza que pasa por la rótula: el momento en la rótula de las fuerzas de una subestructura es nulo, y eso da las ecuaciones que faltan. En el esquema de cada una, la otra subestructura va a trazos.</p>');
       if (p.notaCuerpos) h += _t('<p class="eqn nd-aviso">Esta estructura tiene más de una articulación interior, pero no se presenta separada en cuerpos con sus fuerzas de enlace porque {0}. Se usa el procedimiento general con las rótulas.</p>', S.esc(p.notaCuerpos));
     }
     p.pasos.forEach((s) => {

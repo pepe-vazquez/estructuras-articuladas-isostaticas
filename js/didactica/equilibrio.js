@@ -162,7 +162,7 @@
     };
     if (elegido) {
       resolver(ecuacion(`ΣM<sub>${elegido.nombre}</sub>`, elegido.T, conocidas), `ΣM<sub>${elegido.nombre}</sub> = 0`,
-        _t('En {0} se cortan las líneas de acción de las demás reacciones: no dan momento y queda una sola incógnita. Antihorario positivo.', elegido.nombre),
+        _t('En {0} se cortan las líneas de acción de las demás reacciones: no generan momento y queda una sola incógnita. Antihorario positivo.', elegido.nombre),
         { P: elegido.P, nombre: elegido.nombre });
     }
     // 2. ΣFy y ΣFx: cada una cuando le queda una sola incógnita
@@ -290,7 +290,7 @@
         pool.push({
           tipo: 'rotula', eq, C, T, lado, parte,
           cargaEnC: D.cargas.some((f) => f.nudo === C.nombre && T.nombres.includes(f.nudo)),
-          titulo: _t('Rótula en {0}: ΣM<sub>{1}</sub> = 0 con las fuerzas de {2}', C.nombre, C.nombre, lado ? (lado === 'izq' ? _t('la parte de la izquierda ({0})', parte) : _t('la parte de la derecha ({0})', parte)) : _t('la parte {0}', parte))
+          titulo: _t('Rótula en {0}: ΣM<sub>{1}</sub> = 0 con las fuerzas de {2}', C.nombre, C.nombre, lado ? (lado === 'izq' ? _t('la subestructura de la izquierda ({0})', parte) : _t('la subestructura de la derecha ({0})', parte)) : _t('la subestructura {0}', parte))
         });
       });
     });
@@ -326,10 +326,10 @@
     const nombres = (js) => js.map((j) => D.reac[j].nombre.replace(/^R(.+?)([xy]?)$/, (m0, a, b) => `R<sub>${a}${b}</sub>`)).join(_t(' y '));
     const notaDe = (q, js) => {
       if (q.tipo === 'rotula') {
-        return _t('En una rótula no se transmite momento: la otra parte solo empuja a esta con una fuerza que pasa por {0}, así que el momento en {1} de las fuerzas que actúan sobre la parte {2} es nulo.', q.C.nombre, q.C.nombre, q.parte) +
-          (q.cargaEnC ? _t(' La carga aplicada en {0} pasa por la rótula y no da momento.', q.C.nombre) : '') + _t(' Antihorario positivo.');
+        return _t('En una rótula no se transmite momento: la otra subestructura solo empuja a esta con una fuerza que pasa por {0}, así que el momento en {1} de las fuerzas que actúan sobre la subestructura {2} es nulo.', q.C.nombre, q.C.nombre, q.parte) +
+          (q.cargaEnC ? _t(' La carga aplicada en {0} pasa por la rótula y no genera momento.', q.C.nombre) : '') + _t(' Antihorario positivo.');
       }
-      if (q.tipo === 'M') return _t('Con todas las fuerzas de la estructura. Las reacciones que pasan por {0} no dan momento. Antihorario positivo.', q.O.nombre);
+      if (q.tipo === 'M') return _t('Con todas las fuerzas de la estructura. Las reacciones que pasan por {0} no generan momento. Antihorario positivo.', q.O.nombre);
       return q.tipo === 'Fy' ? _t('Suma de fuerzas verticales de toda la estructura (↑ positivo).') : _t('Suma de fuerzas horizontales de toda la estructura (→ positivo).');
     };
     // orden: rótulas, ΣM global (una vez), ΣFy, ΣFx y, después, otros ΣM globales

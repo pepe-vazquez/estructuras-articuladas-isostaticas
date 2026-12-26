@@ -28,7 +28,7 @@
   --fout: light-dark(#173f7a, #b7d0f4);
   --selbg: light-dark(#e6e1ff, #3b3470);
   --re: light-dark(#c2185b, #f48fb1);
-  --ld: light-dark(#0098b8, #4fd8f2);   /* cargas: cian, visibles sobre las barras */
+  --ld: light-dark(#0b7285, #66d9e8);   /* cargas: verde azulado, común a las cuatro aplicaciones */
   --cN: var(--v);
   --rj: light-dark(#eef0f3, #1d2024);
   --rjm: light-dark(#e0e4e9, #262a2f);

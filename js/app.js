@@ -154,7 +154,7 @@
       _t('<div class="box"><h3>Esfuerzos axiles <span class="u">(kN; + tracción, − compresión)</span></h3>{0}', R.tabla(r, editor.seleccion)) +
       _t('<p class="compr">Pulsa una fila para ver la barra en el dibujo (o pulsa la barra). Equilibrio de cada nudo {0} · acción y reacción en cada barra {1} · equilibrio global {2}.</p></div>', ok(c.okNudos), ok(c.okBarras), ok(c.okFx && c.okFy && c.okM)) +
       _t('<div class="box eqbox"><div class="eqcab"><h3>Reacciones y equilibrio global</h3>{0}</div>', R.CONV) +
-      _t('<p class="eqn">En cada esquema, las reacciones por calcular van en su color y en su sentido supuesto (R<sub>x</sub> →, R<sub>y</sub> ↑ y la de un apoyo móvil según su ángulo α); las ya calculadas, en azul y con su valor. El monigote marca el punto donde se toman momentos.</p>') +
+      _t('<p class="eqn">En cada esquema, las reacciones por calcular van en su color y en su sentido supuesto (R<sub>x</sub> →, R<sub>y</sub> ↑ y la de un apoyo móvil según su ángulo α); las ya calculadas, en violeta y con su valor. El monigote marca el punto donde se toman momentos.</p>') +
       `${R.equilibrioHTML(doc.estado, r, p)}</div>` +
       _t('<div class="box rfbox"><h3>Reacciones tras el cálculo</h3>{0}</div>', R.reaccionesFinales(p, doc.estado)) +
       '</div>');
@@ -765,7 +765,7 @@
   // Sustituye la estructura del editor (deshacible) y recupera los datos del ejercicio.
   function abrirEstructura(estado, ej, nombre) {
     doc.reemplazar(estado);
-    const base = ej && ej.ejemplo ? ejemplos.find((x) => x.nombre === ej.ejemplo) : null;
+    const base = ej && ej.ejemplo ? ejemplos.find((x) => x.nombre === ej.ejemplo || x.antes === ej.ejemplo) : null;
     ejActual = base ? { ej: base, firma: firma(M.desdeEjemplo(base)) } : null;
     const x = ej || {};
     corte = (x.corte || []).map((id) => ({ id, nombre: M.barra(doc.estado, id) ? M.nombreBarra(doc.estado, M.barra(doc.estado, id)) : id }));
@@ -1064,7 +1064,7 @@
       aclaraciones: igual && ej && ej.aclaraciones ? ej.aclaraciones.map((a) => S.esc(_t(a))) : null,
       datos, pide,
       resultados: r.valido ? r : null,
-      leyenda: _t('Verde: tracción (+) · rojo: compresión (−) · gris a trazos: barra nula. Valores en kN.'),
+      leyenda: _t('Verde: tracción (+) · naranja rojizo: compresión (−) · gris a trazos: barra nula. Valores en kN.'),
       version: (document.querySelector('h1 .ver') || {}).textContent || '',
       locale: I18n ? I18n.locale() : 'es-ES'
     };

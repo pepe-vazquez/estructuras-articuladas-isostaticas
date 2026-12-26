@@ -69,12 +69,12 @@
     G.forEach((g) => { if (!cs.has(g.i)) par[fd(g.a)] = fd(g.b); });
     const comps = new Map();
     for (let k = 0; k < n; k += 1) { const r0 = fd(k); if (!comps.has(r0)) comps.set(r0, []); comps.get(r0).push(k); }
-    if (comps.size < 2) return { ok: false, motivo: _t('El corte no separa la estructura en dos partes: al quitar esas tres barras sigue unida.') };
+    if (comps.size < 2) return { ok: false, motivo: _t('El corte no separa la estructura en dos lados: al quitar esas tres barras sigue unida.') };
     if (comps.size > 2) return { ok: false, motivo: _t('El corte deja la estructura en {0} trozos, no en dos.', comps.size) };
     const partes = [...comps.values()];
     const ladoDe = (k) => (partes[0].includes(k) ? 0 : 1);
     const mal = corte.filter((i) => ladoDe(G[i].a) === ladoDe(G[i].b));
-    if (mal.length) return { ok: false, motivo: _t('La barra {0} tiene sus dos extremos en la misma parte: no une las dos partes del corte.', nombre(mal[0])) };
+    if (mal.length) return { ok: false, motivo: _t('La barra {0} tiene sus dos extremos en el mismo lado: no une los dos lados del corte.', nombre(mal[0])) };
     // barras paralelas: se admiten dos paralelas (no alineadas) con la tercera no paralela;
     // las tres paralelas, no (decisión del profesor)
     const P0 = (i) => nodes[G[i].a];
@@ -103,7 +103,7 @@
     // independencia de las tres ecuaciones (ΣFx, ΣFy, ΣM respecto a un punto cualquiera)
     const O = nodes[0];
     const A = [corte.map((i) => G[i].ux), corte.map((i) => G[i].uy), corte.map((i) => cruz(P(i).x - O.x, P(i).y - O.y, G[i].ux, G[i].uy))];
-    if (rango(A) < 3) return { ok: false, motivo: _t('Las tres ecuaciones de equilibrio de la parte no son independientes: el corte no permite obtener los tres esfuerzos.') };
+    if (rango(A) < 3) return { ok: false, motivo: _t('Las tres ecuaciones de equilibrio del lado no son independientes: el corte no permite obtener los tres esfuerzos.') };
     return { ok: true, partes, ladoDe };
   }
 

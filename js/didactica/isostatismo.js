@@ -54,7 +54,7 @@
       case 'barra-duplicada': return _t('Las barras {0} y {1} están repetidas.', nb(v.barras[0]), nb(v.barras[1]));
       case 'nudos-coincidentes': return _t('Los nudos {0} y {1} están en el mismo punto sin estar unidos.', nn(v.nudos[0]), nn(v.nudos[1]));
       case 'nudo-aislado': return _t('El nudo {0} no tiene barras.', nn(v.nudos[0]));
-      case 'desconectada': return _t('La estructura tiene {0} partes que no están unidas por barras.', v.partes);
+      case 'desconectada': return _t('La estructura tiene {0} subestructuras que no están unidas por barras.', v.partes);
       case 'alineada': return _t('Todos los nudos están en una misma recta: las barras no pueden resistir fuerzas perpendiculares a ella.');
       case 'sin-apoyos': return _t('No hay apoyos: la estructura puede moverse libremente.');
       case 'pocas-reacciones': return _t('Con menos de tres reacciones, la estructura puede moverse como un sólido rígido.');

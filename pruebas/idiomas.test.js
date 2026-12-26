@@ -13,6 +13,7 @@
 
 const assert = require('assert');
 const path = require('path');
+const fs = require('fs');
 globalThis.EA = {};
 require('../js/idiomas/gl.js');
 require('../js/idiomas/en.js');
@@ -114,6 +115,14 @@ prueba('los pasos del método de los nudos y de las secciones cambian de idioma;
   const nums = (s) => (s.match(/−?\d+[.,]\d+/g) || []).map((x) => x.replace(',', '.'));
   assert.deepStrictEqual(nums(en), nums(es));
   assert.deepStrictEqual(nums(gl), nums(es));
+});
+
+prueba('criterios comunes: «subestructura», no «parte»; «no genera momento», no «no da momento»; carga en verde azulado', () => {
+  const malas = (d, re) => Object.entries(d).flat().filter((x) => typeof x === 'string' && re.test(x) && !/la parte en dos|parte de arriba/.test(x));
+  const dic = (l) => fs.readFileSync(path.join(__dirname, '..', 'js/idiomas', l + '.js'), 'utf8').split('\n');
+  assert.deepStrictEqual(malas(dic('gl'), /(^|[^\wá-ú])[Pp]artes?([^\wá-ú]|$)|dan? momento|dá momento/), []);
+  assert.deepStrictEqual(malas(dic('en').filter((l) => /subestructura|momento/.test(l)), /\b(the|this|that|one|each|other|two|three) parts?\b|gives? no moment/i), []);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'css/estilos.css'), 'utf8'), /--ld: light-dark\(#0b7285,/);
 });
 
 prueba('no hay claves sobrantes en los diccionarios (aviso, no error)', () => {

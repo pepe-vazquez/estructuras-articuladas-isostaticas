@@ -6,7 +6,7 @@
      · un esquema por ecuación, con solo lo que interviene en ella: la parte
        considerada en trazo continuo y el resto atenuado y a trazos, las barras
        cortadas con su esfuerzo supuesto a tracción (verde, a trazos), cargas
-       en cian, reacciones del apartado 2 en azul (sentido supuesto, sin valor),
+       en verde azulado, reacciones del apartado 2 en violeta (sentido supuesto, sin valor),
        componentes de las fuerzas inclinadas con su ángulo, cotas de los brazos,
        prolongaciones de las barras hasta el punto de momentos y el monigote;
      · brazos con el criterio de js/didactica/brazos.js, como en el cálculo de
@@ -118,7 +118,7 @@
     N.forEach((p0, k) => {
       g += `<circle cx="${r2(X(p0.x))}" cy="${r2(Y(p0.y))}" r="4.5" class="sc-n${valido && !enParte(k) ? ' fuera' : ''}"/>${nombres[k]}`;
     });
-    // apoyos (triángulo) y cargas (cian)
+    // apoyos (triángulo) y cargas (verde azulado)
     e.apoyos.forEach((a) => {
       const k = e.nudos.findIndex((n) => n.id === a.nudo);
       if (k < 0) return;
@@ -487,19 +487,19 @@
   function html(e, r, A, R, op) {
     const T = A.T, sel = op.sel;
     let h = _t('<div class="box scplan"><h3>Método de las secciones</h3>');
-    h += _t('<p class="eqn">Se corta la estructura por tres barras, de modo que quede separada en dos partes. Las barras cortadas se sustituyen por sus esfuerzos axiles, supuestos a <b>tracción</b> (salen de la parte, en verde y a trazos; un resultado negativo indica <b>compresión</b>: la fuerza actúa en sentido contrario al supuesto), y se plantea el equilibrio de una de las partes: cada esfuerzo, con una ecuación en la que no aparezcan los otros dos. Los cálculos se hacen con todos los decimales; los valores escritos se redondean.</p>');
-    h += _t('<p class="eqn sc-alcance"><b>Alcance del método y de esta aplicación.</b> En general, el método de las secciones admite cualquier corte que separe la estructura en dos partes, siempre que en la parte elegida queden como máximo tres esfuerzos desconocidos y las tres ecuaciones de equilibrio de esa parte sean independientes: por ejemplo, un corte por dos barras, o por más de tres si ya se conocen los esfuerzos de las demás. <b>Esta aplicación solo resuelve cortes de exactamente tres barras</b> que separen la estructura en dos partes, sin que las tres sean paralelas ni concurran en un punto.</p>');
+    h += _t('<p class="eqn">Se corta la estructura por tres barras, de modo que quede separada en dos lados. Las barras cortadas se sustituyen por sus esfuerzos axiles, supuestos a <b>tracción</b> (salen del lado, en verde y a trazos; un resultado negativo indica <b>compresión</b>: la fuerza actúa en sentido contrario al supuesto), y se plantea el equilibrio de uno de los lados: cada esfuerzo, con una ecuación en la que no aparezcan los otros dos. Los cálculos se hacen con todos los decimales; los valores escritos se redondean.</p>');
+    h += _t('<p class="eqn sc-alcance"><b>Alcance del método y de esta aplicación.</b> En general, el método de las secciones admite cualquier corte que separe la estructura en dos lados, siempre que en el lado elegido queden como máximo tres esfuerzos desconocidos y las tres ecuaciones de equilibrio de ese lado sean independientes: por ejemplo, un corte por dos barras, o por más de tres si ya se conocen los esfuerzos de las demás. <b>Esta aplicación solo resuelve cortes de exactamente tres barras</b> que separen la estructura en dos lados, sin que las tres sean paralelas ni concurran en un punto.</p>');
     if (op.sinCorte) h += _t('<p class="msg wa sc-sincorte">Esta estructura no admite ningún corte válido de tres barras, así que el procedimiento de la aplicación no se puede aplicar. Resuélvela con el método de los nudos.</p>');
     h += `<div class="scsel"><figure class="scfig">${seleccionSVG(e, T, sel, A.ok ? A : null)}</figure><div class="scctl">`;
     h += _t('<p class="eqn"><b>Pulsa en el esquema las tres barras del corte</b> (pulsa otra vez una barra para quitarla).{0}{1}</p>', sel.length ? _t(' Barras del corte: {0}.', sel.map((i, q) => `${q + 1}. ${S.esc(T.G[i].name)}`).join(', ')) : '', sel.length < 3 ? ` Falta${3 - sel.length > 1 ? 'n' : ''} ${3 - sel.length}.` : '');
     if (op.aviso) h += `<p class="msg wa sc-aviso">${S.esc(op.aviso)}</p>`;
     if (sel.length === 3 && !A.ok) h += `<p class="msg err sc-motivo">${S.esc(A.motivo)}</p>`;
     if (A.ok) {
-      h += _t('<div class="scparte"><span class="t">Parte considerada:</span><div class="seg" role="group" aria-label="Parte considerada">') + A.partes.map((pt, s) =>
+      h += _t('<div class="scparte"><span class="t">Lado considerado:</span><div class="seg" role="group" aria-label="Lado considerado">') + A.partes.map((pt, s) =>
         `<button type="button" data-parte="${S.esc(T.nodes[pt[0]].id)}" aria-pressed="${s === A.lado}">Nudos ${pt.map((k) => S.esc(T.nodes[k].n)).join(', ')}${s === A.propuesta ? _t(' <span class="sc-prop">(más sencilla)</span>') : ''}</button>`).join('') + '</div></div>';
       h += A.sinApoyos
-        ? _t('<p class="eqn">Esta parte no tiene apoyos: <b>no hace falta conocer las reacciones</b> para resolver el corte.</p>')
-        : _t('<p class="eqn">Esta parte tiene apoyos: entran sus reacciones, {0}, calculadas en el apartado 2 (en azul, en su sentido supuesto y con su signo).</p>', lista(A.reac.map((x) => htmlR(x.name))));
+        ? _t('<p class="eqn">Este lado no tiene apoyos: <b>no hace falta conocer las reacciones</b> para resolver el corte.</p>')
+        : _t('<p class="eqn">Este lado tiene apoyos: entran sus reacciones, {0}, calculadas en el apartado 2 (en violeta, en su sentido supuesto y con su signo).</p>', lista(A.reac.map((x) => htmlR(x.name))));
     }
     if (sel.length) h += _t('<button type="button" class="btn" id="scnuevo">Nuevo corte</button>');
     h += '</div></div></div>';
@@ -507,7 +507,7 @@
     // pasos
     h += _t('<div class="box scpasos"><div class="eqcab"><h3>Corte por {0}</h3>{1}</div>', lista(A.U.map((u) => S.esc(u.n))), R.CONV);
     const cargas = A.ext.filter((f) => f.tipo === 'F' && Math.abs(f.fx) > 1e-12 && Math.abs(f.fy) > 1e-12);
-    if (cargas.length) h += _t('<p class="eqn">Componentes de las cargas inclinadas de la parte (x →, y ↑): ') + cargas.map((f) => `${htmlF(f.n)}: F<sub>x</sub> = ${S.num(f.fx)}, F<sub>y</sub> = ${S.num(f.fy)} kN`).join(' · ') + '.</p>';
+    if (cargas.length) h += _t('<p class="eqn">Componentes de las cargas inclinadas del lado (x →, y ↑): ') + cargas.map((f) => `${htmlF(f.n)}: F<sub>x</sub> = ${S.num(f.fx)}, F<sub>y</sub> = ${S.num(f.fy)} kN`).join(' · ') + '.</p>';
     if (A.sensible) h += _t('<p class="msg wa sc-sensible">Corte muy sensible: las tres barras cortadas casi concurren en un punto (o dos son casi paralelas y la estructura está cerca de poder moverse). Los esfuerzos son correctos para estas coordenadas, pero pequeños cambios de geometría los alteran mucho.</p>');
     h += pasos(e, A, R);
     // comprobación con las dos ecuaciones que no se han usado
@@ -520,7 +520,7 @@
       return unir(fuerzas.filter((f) => Math.abs(de(f)) > 1e-12).map((f) => ({ sg: Math.sign(de(f)), t: compTxt(f, eje) })));
     };
     const ok = A.comprobacion.ok;
-    h += `<div class="paso conesq"><div class="pasot">` + _t('<h4>Comprobación</h4><p class="eqn">Con los tres esfuerzos obtenidos (con su signo) se cumplen las dos ecuaciones de proyección y la de momentos respecto a otro nudo de la parte (antihorario positivo).</p>');
+    h += `<div class="paso conesq"><div class="pasot">` + _t('<h4>Comprobación</h4><p class="eqn">Con los tres esfuerzos obtenidos (con su signo) se cumplen las dos ecuaciones de proyección y la de momentos respecto a otro nudo del lado (antihorario positivo).</p>');
     h += `<div class="eq"><span class="eql">ΣF<sub>x</sub> =</span> <span class="rv">${sumaTxt('x')} = ${S.num(A.comprobacion.sx)} <span class="${ok ? 'okc' : 'malc'}">${ok ? '✓' : '✗'}</span></span></div>`;
     h += `<div class="eq"><span class="eql">ΣF<sub>y</sub> =</span> <span class="rv">${sumaTxt('y')} = ${S.num(A.comprobacion.sy)} <span class="${ok ? 'okc' : 'malc'}">${ok ? '✓' : '✗'}</span></span></div>`;
     // y el equilibrio de momentos respecto a otro nudo de la parte (momento de cada fuerza)

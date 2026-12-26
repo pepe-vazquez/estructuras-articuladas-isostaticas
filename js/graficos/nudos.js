@@ -4,7 +4,7 @@
    trPolySVG, trNodeSteps, trHTML) de la aplicación «Diagramas de esfuerzos
    de estructuras isostáticas», v.06.3, del mismo autor (licencia MIT).
    Copia propia: no depende de ella. Cambios respecto a la referencia:
-     · cargas en cian (--ld) y reacciones ya calculadas en azul (--p), como
+     · cargas en verde azulado (--ld) y reacciones ya calculadas en violeta (--p), como
        en el resto de esta aplicación;
      · esquema inicial con el orden de resolución numerado;
      · debajo de cada paso, los otros nudos que también se podían resolver en
@@ -391,7 +391,7 @@
     const b = T.G.length, rr = T.R.length, n = N.length;
     let h = `<div class="box ndplan"><h3>${_t('Planteamiento')}</h3>`;
     h += _t('<p class="eqn">Estructura articulada isostática: barras b = {0}, reacciones r = {1}, nudos n = {2}; b + r = {3} = 2n = {4}. En cada nudo hay dos ecuaciones (ΣF<sub>x</sub> = 0 y ΣF<sub>y</sub> = 0), así que se empieza por un nudo con alguna fuerza conocida y <b>como máximo dos incógnitas</b> no alineadas, y se sigue de nudo en nudo.</p>', b, rr, n, b + rr, 2 * n);
-    h += _t('<p class="eqn">Se supone que todas las barras están a <b>tracción</b> (la flecha sale del nudo, en verde y a trazos): si el resultado es negativo, la barra está a <b>compresión</b>. Las fuerzas ya calculadas se dibujan en su sentido real (gris), las cargas en cian y las reacciones del apartado 2 en azul. Los cálculos se hacen con todos los decimales y los valores se escriben redondeados (a dos decimales, o a los necesarios para que cada división escrita dé el resultado): al operar a mano con los valores redondeados de pasos anteriores puede cambiar la última cifra.</p>');
+    h += _t('<p class="eqn">Se supone que todas las barras están a <b>tracción</b> (la flecha sale del nudo, en verde y a trazos): si el resultado es negativo, la barra está a <b>compresión</b>. Las fuerzas ya calculadas se dibujan en su sentido real (gris), las cargas en verde azulado y las reacciones del apartado 2 en violeta. Los cálculos se hacen con todos los decimales y los valores se escriben redondeados (a dos decimales, o a los necesarios para que cada división escrita dé el resultado): al operar a mano con los valores redondeados de pasos anteriores puede cambiar la última cifra.</p>');
     if (T.Z.por.length) {
       h += _t('<p class="eqn">Barras nulas que se reconocen sin calcular: <span class="rv">{0}.</span></p>', T.Z.por.map((w) => razon(T, w)).join('; '));
     }

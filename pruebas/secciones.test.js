@@ -139,10 +139,10 @@ prueba('validación: cortes que no cumplen las condiciones docentes, con su moti
   // concurrentes: las tres barras de un nudo (B: AB, BC, BE) dejan B suelto → más de dos trozos
   assert.match(Sec.validar(T, [0, 1, 5]).motivo, /misma recta|concurren|trozos/);
   assert.match(Sec.validar(T, [0, 1, 7]).motivo, /no separa/);
-  // barra con los dos extremos en la misma parte
+  // barra con los dos extremos en la mismo lado
   const G3 = [[0, 1], [1, 2], [3, 4], [4, 5], [0, 3], [1, 4], [2, 5], [0, 4], [1, 5]].map(([a, b], i) => barra(a, b, i));
   assert.ok(Sec.validar({ nodes, G: G3, F: [], R: [] }, [1, 3, 8]).ok, 'dos cordones paralelos y una diagonal: válido');
-  assert.match(Sec.validar({ nodes, G: G3, F: [], R: [] }, [1, 3, 7]).motivo, /no separa|misma parte/);
+  assert.match(Sec.validar({ nodes, G: G3, F: [], R: [] }, [1, 3, 7]).motivo, /no separa|mismo lado/);
 });
 
 prueba('validación en los ejemplos: los motivos de rechazo son los previstos y nunca hay resultados', () => {
@@ -156,14 +156,14 @@ prueba('validación en los ejemplos: los motivos de rechazo son los previstos y 
       const m = A.motivo;
       if (/no separa/.test(m)) vistos.add('no separa');
       else if (/trozos/.test(m)) vistos.add('más de dos trozos');
-      else if (/misma parte/.test(m)) vistos.add('misma parte');
+      else if (/mismo lado/.test(m)) vistos.add('mismo lado');
       else if (/concurren/.test(m)) vistos.add('concurrentes');
       else if (/misma recta/.test(m)) vistos.add('misma recta');
       else if (/tres barras cortadas son paralelas/.test(m)) vistos.add('tres paralelas');
       else assert.fail('motivo inesperado: ' + m);
     });
   });
-  ['no separa', 'más de dos trozos', 'misma parte', 'concurrentes', 'misma recta'].forEach((k) => assert.ok(vistos.has(k), 'falta el caso ' + k));
+  ['no separa', 'más de dos trozos', 'mismo lado', 'concurrentes', 'misma recta'].forEach((k) => assert.ok(vistos.has(k), 'falta el caso ' + k));
 });
 
 prueba('todos los cortes válidos de los ejemplos: las dos partes, el motor y el método de los nudos coinciden', () => {

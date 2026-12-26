@@ -1433,7 +1433,7 @@
         const sel = this.seleccion === c.id ? ' sel' : '';
         g += `<g class="obj ob-carga${sel}${f ? ' fantasma' : ''}" data-id="${c.id}">`;
         g += `<line x1="${r2(xt)}" y1="${r2(yt)}" x2="${r2(xp)}" y2="${r2(yp)}" class="hit"/>`;
-        // en su color propio (cian): se ve aunque caiga sobre una barra
+        // en su color propio (verde azulado): se ve aunque caiga sobre una barra
         g += S.flecha(xt, yt, xp, yp, 'ld', 14);
         const nom = S.subindice(M.nombreCarga(e, c));
         let lx = xt - ux * 14, ly = yt - uy * 14 + 5;

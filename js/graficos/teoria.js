@@ -174,7 +174,7 @@
     g += fl(m[0], 4, m[0], m[1] - 6, 'cr-l') + tx(m[0] + 8, 16, 'F', 'cr-lt');
     g += tx(a[0] - 8, a[1] - 4, 'A', 'cr-nt', 'end') + tx(b[0] + 8, b[1] - 4, 'B', 'cr-nt') + tx(c[0] - 9, c[1] - 6, 'C', 'cr-nt', 'end') +
       tx(d[0] + 9, d[1] - 6, 'D', 'cr-nt') + tx(e[0] + 8, e[1] - 4, 'E', 'cr-nt');
-    g += ln(10, 134, 470, 134, 'tsep') + tx(10, 156, _t('Partes aisladas'), 'tt');
+    g += ln(10, 134, 470, 134, 'tsep') + tx(10, 156, _t('Subestructuras aisladas'), 'tt');
     // partes aisladas (escala 30), separadas 76 px en cada articulación
     const Q = (x, y, ox) => [ox + 30 * x, 300 - 30 * y];
     const A = Q(0, 0, 52), B = Q(2, 0, 52), C1 = Q(2, 2, 52);
@@ -276,7 +276,7 @@
     g += `<g class="tO"><circle cx="${O[0]}" cy="${O[1]}" r="4.5"/><path d="M${O[0] - 7} ${O[1]}h14M${O[0]} ${O[1] - 7}v14"/></g>`;
     g += tx(O[0], O[1] + 22, 'O', 'tOt', 'middle');
     g += tx(ts[0] + 4, 48, _t('corte'), 'tct');
-    return svg(460, 216, _t('Parte izquierda de una cercha cortada por tres barras. Las fuerzas Ns, Nd y Ni de las barras cortadas salen del sólido libre. Las prolongaciones de los dos cordones, a trazos, se cortan en O, fuera de la cercha: O no es un nudo.'), g);
+    return svg(460, 216, _t('Lado izquierdo de una cercha cortada por tres barras. Las fuerzas Ns, Nd y Ni de las barras cortadas salen del sólido libre. Las prolongaciones de los dos cordones, a trazos, se cortan en O, fuera de la cercha: O no es un nudo.'), g);
   }
 
   // 8. Influencia del canto: dos cerchas de igual luz y la viga equivalente.
@@ -351,7 +351,7 @@ ${fig(fig2())}`);
 <div class="f">${eq3}</div>
 <p>${_t('Toma X positivo hacia la derecha, Y positivo hacia arriba y los momentos antihorarios positivos. Elige el punto O para eliminar incógnitas de la ecuación de momentos.')}</p>
 ${fig(fig4a())}
-<p>${_t('Si hay más de tres componentes de reacción desconocidas, las tres ecuaciones del conjunto no bastan. En una estructura compuesta se pueden aislar las partes unidas por articulaciones interiores y plantear el equilibrio de cada una.')}</p>
+<p>${_t('Si hay más de tres componentes de reacción desconocidas, las tres ecuaciones del conjunto no bastan. En una estructura compuesta se pueden aislar las subestructuras unidas por articulaciones interiores y plantear el equilibrio de cada una.')}</p>
 <p>${_t('Una articulación ideal transmite fuerzas y no transmite momentos. Las fuerzas de enlace entre cuerpos son iguales y opuestas y se cancelan al reunir el conjunto. Si hay una carga exterior aplicada en la articulación, inclúyela una sola vez al separar los cuerpos.')}</p>
 ${fig(fig4b(), _t('<span class="th-et">C<sub>x</sub>, C<sub>y</sub>, D<sub>x</sub>, D<sub>y</sub></span>: fuerzas de enlace, iguales y opuestas en cada pareja. <span class="th-rt">A<sub>x</sub>, A<sub>y</sub>, B<sub>y</sub>, E<sub>x</sub>, E<sub>y</sub></span>: reacciones exteriores. <span class="th-lt">F</span>: carga.'))}`);
     b.push(`<h3>${_t('5. Método de los nudos.')}</h3>
@@ -375,20 +375,20 @@ ${fig(fig5(), _t('Sentidos reales: las dos barras salen comprimidas y empujan el
 <div class="th3">${[1, 2, 3].map((k) => fig(fig6(k), _t([_t('Dos barras, sin fuerza'), _t('Tres barras, dos alineadas'), _t('Fuerza alineada con una barra')][k - 1]))).join('')}</div>
 <p class="th-ojo"><b>${_t('Una barra de esfuerzo nulo puede ser imprescindible para la estabilidad o transmitir fuerzas ante otro estado de cargas.')}</b></p>`);
     b.push(`<h3>${_t('7. Método de las secciones o de Ritter.')}</h3>
-<p>${_t('Traza un corte imaginario, aísla una de las partes y sustituye las barras cortadas por sus fuerzas axiles. Escoge la parte que facilite el cálculo.')}</p>
+<p>${_t('Traza un corte imaginario, aísla uno de los lados y sustituye las barras cortadas por sus fuerzas axiles. Escoge el lado que facilite el cálculo.')}</p>
 <div class="f">${eq3}</div>
 <ul>
 <li>${_t('Para obtener todos los esfuerzos desconocidos de un solo corte, procura que haya como máximo tres y que las ecuaciones sean independientes.')}</li>
 <li>${_t('Para calcular uno de ellos, toma momentos en la intersección de las líneas de acción de los otros dos. Ese punto puede quedar fuera de la cercha.')}</li>
 <li>${_t('Si dos fuerzas desconocidas son horizontales, usa ΣFy; si son verticales, ΣFx: no aparecen en la ecuación.')}</li>
-<li>${_t('Si las tres líneas de acción son concurrentes o las tres son paralelas, las ecuaciones de una sola parte no permiten determinar simultáneamente los tres esfuerzos.')}</li>
+<li>${_t('Si las tres líneas de acción son concurrentes o las tres son paralelas, las ecuaciones de un solo lado no permiten determinar simultáneamente los tres esfuerzos.')}</li>
 </ul>
-${fig(fig7(), _t('Sólido libre: parte izquierda del corte. Con momentos en O, donde se cortan las prolongaciones de los dos cordones, solo queda N<sub>d</sub>. O es un punto auxiliar, no un nudo.'))}`);
+${fig(fig7(), _t('Sólido libre: lado izquierdo del corte. Con momentos en O, donde se cortan las prolongaciones de los dos cordones, solo queda N<sub>d</sub>. O es un punto auxiliar, no un nudo.'))}`);
     b.push(`<h3>${_t('8. Influencia del canto de la cercha.')}</h3>
 <p>${_t('Compara la cercha con una viga de la misma luz, apoyos y cargas. El momento flector y el cortante de la viga equivalente ayudan a interpretar los esfuerzos axiles de la cercha.')}</p>
 <p>${_t('En una cercha de cordones horizontales paralelos separados una distancia h, el orden de magnitud del esfuerzo de los cordones se puede estimar mediante')}</p>
 <div class="f">|N<sub>${_t('cordón')}</sub>| ≈ ${fr('|M|', 'h')}</div>
-<p>${_t('Para calcularlo con un corte de Ritter, toma el momento de las cargas y reacciones de la parte aislada respecto al punto en el que se cruzan las líneas de acción de la diagonal y del otro cordón. El brazo del cordón estudiado es h.')}</p>
+<p>${_t('Para calcularlo con un corte de Ritter, toma el momento de las cargas y reacciones del lado aislado respecto al punto en el que se cruzan las líneas de acción de la diagonal y del otro cordón. El brazo del cordón estudiado es h.')}</p>
 <p>${_t('Si una única diagonal absorbe el cortante de la sección y forma un ángulo θ con la horizontal,')}</p>
 <div class="f">|N<sub>${_t('diagonal')}</sub>| = ${fr('|V|', _t('|sen θ|'))}</div>
 <p>${_t('Para una misma luz y unas mismas cargas, aumentar el canto suele reducir los esfuerzos de los cordones. Para un mismo cortante, una diagonal más tendida necesita un esfuerzo axil mayor. Estas relaciones dependen de la geometría y del corte elegido.')}</p>
