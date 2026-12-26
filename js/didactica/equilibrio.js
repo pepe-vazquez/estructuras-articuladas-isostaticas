@@ -23,6 +23,7 @@
   const _dec = () => (raiz.EA && raiz.EA.I18n ? raiz.EA.I18n.dec() : ',');
 
   const M = raiz.EA.Modelo || require('../editor/modelo.js');
+  const Bz = raiz.EA.Brazos || require('./brazos.js');
   const Iso = raiz.EA.Isostatismo || require('./isostatismo.js');
 
   const EPS = 1e-9;
@@ -47,7 +48,7 @@
       const k = mod.cargas[i];
       return { nombre: M.nombreCarga(e, c), P: mod.nudos[k.k], nudo: e.nudos[k.k].nombre, fx: k.fx, fy: k.fy, valor: c.P, angulo: c.angulo };
     });
-    return { reac, cargas, nudos: e.nudos };
+    return { reac, cargas, nudos: e.nudos, tramos: Bz.tramosDe(e) };
   }
 
   // Términos de una ecuación. Cada término: { signo: +1 | −1, simb, num, inc (reacción o null) }.
@@ -57,34 +58,31 @@
     D.reac.forEach((u) => {
       const c = comp === 'x' ? u.ux : u.uy;
       if (Math.abs(c) < EPS) return;
-      T.push({ signo: Math.sign(c), simb: `{${u.nombre}}${trigo(u, comp)}`, inc: u, coef: c });
+      T.push({ signo: Math.sign(c), simb: `{${u.nombre}}${trigo(u, comp)}`, inc: u, coef: c, comp });
     });
     D.cargas.forEach((f) => {
       const v = comp === 'x' ? f.fx : f.fy;
       if (Math.abs(v) < EPS * Math.max(1, f.valor)) return;
-      T.push({ signo: Math.sign(v), simb: fmt(Math.abs(v)), inc: null, valor: v });
+      T.push({ signo: Math.sign(v), simb: fmt(Math.abs(v)), inc: null, valor: v, comp, carga: f });
     });
     return T;
   }
 
-  // Momento respecto a O: M = Δx·Fy − Δy·Fx (antihorario +). Cada componente con su brazo.
+  // Momento respecto a O (antihorario +), con el criterio docente de brazos.js: la fuerza entera si
+  // su distancia perpendicular está a la vista; si no, por componentes x e y. Cada término lleva
+  // comp ('x', 'y' o 'n': entera), P y d para que el esquema dibuje y acote lo mismo que se escribe
+  // (docs/criterios.md; pruebas/proyecciones.test.js).
   function terminosM(D, O) {
     const T = [];
-    const brazo = (P, comp) => (comp === 'y' ? P.x - O.x : -(P.y - O.y));
     D.reac.forEach((u) => {
-      ['y', 'x'].forEach((comp) => {
-        const c = comp === 'x' ? u.ux : u.uy;
-        const d = brazo(u.P, comp);
-        if (Math.abs(c) < EPS || Math.abs(d) < EPS) return;
-        T.push({ signo: Math.sign(c * d), simb: `{${u.nombre}}${trigo(u, comp)}·${fmt(Math.abs(d))}`, inc: u, coef: c * d });
+      Bz.terminos(D.tramos, O, u.P, u.ux, u.uy).forEach((t) => {
+        T.push({ signo: Math.sign(t.m), simb: `{${u.nombre}}${t.comp === 'n' ? '' : trigo(u, t.comp)}·${fmt(Math.abs(t.d))}`, inc: u, coef: t.m, comp: t.comp, P: t.P, de: t.de, d: t.d });
       });
     });
     D.cargas.forEach((f) => {
-      ['y', 'x'].forEach((comp) => {
-        const v = comp === 'x' ? f.fx : f.fy;
-        const d = brazo(f.P, comp);
-        if (Math.abs(v) < EPS * Math.max(1, f.valor) || Math.abs(d) < EPS) return;
-        T.push({ signo: Math.sign(v * d), simb: `${fmt(Math.abs(v))}·${fmt(Math.abs(d))}`, inc: null, valor: v * d });
+      Bz.terminos(D.tramos, O, f.P, f.fx, f.fy).forEach((t) => {
+        const v = t.comp === 'n' ? Math.hypot(f.fx, f.fy) : t.comp === 'x' ? f.fx : f.fy;
+        T.push({ signo: Math.sign(t.m), simb: `${fmt(Math.abs(v))}·${fmt(Math.abs(t.d))}`, inc: null, valor: t.m, comp: t.comp, P: t.P, de: t.de, d: t.d, carga: f });
       });
     });
     return T;
@@ -279,6 +277,7 @@
     R.forEach(({ C, trozos }) => {
       trozos.forEach((T) => {
         const Dt = {
+          tramos: D.tramos,
           reac: D.reac.filter((u) => T.nombres.includes(u.nudo)),
           cargas: D.cargas.filter((f) => T.nombres.includes(f.nudo) && f.nudo !== C.nombre)
         };

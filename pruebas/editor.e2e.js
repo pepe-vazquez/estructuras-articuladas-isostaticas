@@ -1228,7 +1228,8 @@ const fallos = [];
     assert.strictEqual(await color('#nudos .nd-paso .rv-plan', 'display'), 'block');
     assert.strictEqual(await color('#nudos .nd-pol svg', 'visibility'), 'hidden');
     assert.strictEqual(await color('#res .esqfinal svg', 'visibility'), 'hidden');
-    const planTxt = await p.$$eval('#nudos .rv-plan, #res .rv-plan', (l) => l.map((d) => d.textContent).join(' '));
+    // (las cotas y las componentes de las cargas son datos, no resultados)
+    const planTxt = await p.$$eval('#nudos .rv-plan, #res .rv-plan', (l) => l.map((d) => { const c = d.cloneNode(true); c.querySelectorAll('.sc-ct, .cr-lt.sc-compt').forEach((x) => x.remove()); return c.textContent; }).join(' '));
     assert.doesNotMatch(planTxt.replace(/[\d,]+°/g, ''), /\d,\d\d/, 'ningún valor en los planteamientos');
     // se descubre uno a uno
     await p.click('#nudos #nd-paso-0 .eq.res .rv'); await fotograma();

@@ -51,6 +51,8 @@
   // Nombre con subíndice: RAx → R<sub>Ax</sub> (HTML) o con tspan (SVG).
   const htmlR = (n) => `R<sub>${S.esc(n.slice(1))}</sub>`;
   const svgR = (n) => `R<tspan class="sub" dy="4">${S.esc(n.slice(1))}</tspan><tspan dy="-4"></tspan>`;
+  // con texto detrás del subíndice (el tspan vacío no devuelve la línea base a su sitio)
+  const svgRt = (n, txt) => `R<tspan class="sub" dy="4">${S.esc(n.slice(1))}</tspan>${txt ? `<tspan dy="-4">${txt}</tspan>` : ''}`;
 
   // ---------------------------------------------------------------------
   // Capa del dibujo
@@ -226,6 +228,15 @@
   // ---------------------------------------------------------------------
   // Equilibrio global: ecuaciones y croquis.
   const valR = (v) => (v < 0 ? `(${S.num(v)})` : S.num(v));
+  // ángulo agudo de una reacción con la horizontal, escrito como en las ecuaciones
+  const angAgudo = (u) => `${S.numCorto(Math.atan2(Math.abs(u.uy), Math.abs(u.ux)) * 180 / Math.PI, 2)}°`;
+  const inclinada = (x, y) => Math.abs(x) > 1e-9 * Math.hypot(x, y) && Math.abs(y) > 1e-9 * Math.hypot(x, y);
+  // componente de una carga inclinada: «10,00·cos 53,13° = 6,00» (con su signo)
+  function compCarga(f, comp) {
+    const v = comp === 'x' ? f.fx : f.fy;
+    if (!inclinada(f.fx, f.fy)) return S.num(v);
+    return `${v < 0 ? '−' : ''}${S.num(Math.hypot(f.fx, f.fy))}·${comp === 'x' ? _t('cos') : _t('sen')} ${angAgudo({ ux: f.fx, uy: f.fy })} = ${S.num(v)}`;
+  }
 
   // Escribe una ecuación: «lhs = 0:  términos = 0». sustituir(u): ¿se escribe el valor de la
   // reacción u en lugar de su nombre? (las ya calculadas en pasos anteriores, o todas).
@@ -247,32 +258,45 @@
     return us.map((u) => `<div class="eq res"><span class="eql">${htmlR(u.nombre)} =</span> <span class="rv">${S.num(u.valor)} kN</span></div>`).join('');
   }
 
+  // Frases que justifican los brazos perpendiculares directos de una ecuación de momentos
+  // (términos de equilibrio.js o de cuerpos.js); nada si no hay ninguno.
+  function brazosDirectos(terminos, O) {
+    const Bz = raiz.EA.Brazos || require('../didactica/brazos.js');
+    const l = terminos.filter((t) => t.comp === 'n').map((t) => {
+      const u = t.inc || t.u, f = t.carga || t.f;
+      return Bz.explica(t, u ? htmlR(u.nombre) : S.subindice(f.nombre), O.P, S.esc(O.nombre), S.esc(t.P.nombre || (u || f).nudo), S.num);
+    });
+    return l.length ? `<p class="eqn brdir">${l.join(' ')}</p>` : '';
+  }
+
   function equilibrioHTML(e, r, p) {
     const D = p.datos;
     let h = '';
     // componentes de las cargas
     if (D.cargas.length) {
       h += _t('<p class="eqn">Componentes de las cargas (x →, y ↑): ') + D.cargas.map((f) =>
-        _t('{0} en {1}: F<sub>x</sub> = {2}, F<sub>y</sub> = {3} kN', S.subindice(f.nombre), S.esc(f.nudo), S.num(f.fx), S.num(f.fy))).join(' · ') + '.</p>';
+        _t('{0} en {1}: F<sub>x</sub> = {2}, F<sub>y</sub> = {3} kN', S.subindice(f.nombre), S.esc(f.nudo), compCarga(f, 'x'), compCarga(f, 'y'))).join(' · ') + '.</p>';
     } else h += _t('<p class="eqn">No hay cargas: todas las reacciones son nulas.</p>');
-    if (p.metodo === 'cuerpos') return h + (raiz.EA.CuerposG || require('./cuerpos.js')).html(e, r, p, { esquema, doble, linea });
-    if (p.metodo === 'conjunto') {
-      h += _t('<p class="eqn"><b>Las reacciones no se pueden obtener solo con el equilibrio global:</b> hay r = {0} reacciones y solo tres ecuaciones (ΣF<sub>x</sub>, ΣF<sub>y</sub>, ΣM). Se obtienen resolviendo a la vez el equilibrio de todos los nudos. Con sus valores, el equilibrio global se cumple:</p>', p.r);
-      p.comprobacion.forEach((eq) => {
-        h += linea(eq, null, true) + linea(eq, 'num', false);
-      });
-      return h;
-    }
+    if (p.metodo === 'cuerpos') return h + (raiz.EA.CuerposG || require('./cuerpos.js')).html(e, r, p, { esquema, doble, linea, trazado, brazosDirectos });
     // cada paso, con su esquema: reacciones ya calculadas en azul y monigote en el punto O
     // con reacciones ya calculadas, el esquema tiene una versión sin sus valores para el modo
     // «Ocultar resultados»
-    const conEsquema = (txt, s) => {
-      const o = { O: s.O, conocidas: s.conocidasAntes, trozo: s.trozo };
+    const conEsquema = (txt, s, ecs) => {
+      const trazo = trazado(ecs.flatMap((q) => q.terminos), (u) => !!s.conocidasAntes && s.conocidasAntes.has(u.j));
+      const o = { O: s.O, conocidas: s.conocidasAntes, trozo: s.trozo, trazo, W: 520 };
       const f = s.conocidasAntes && s.conocidasAntes.size
         ? doble(esquema(e, p, Object.assign({ sinValores: true }, o)), esquema(e, p, o))
         : esquema(e, p, o);
       return `<div class="paso conesq"><div class="pasot">${txt}</div><figure class="pasof">${f}</figure></div>`;
     };
+    if (p.metodo === 'conjunto') {
+      h += _t('<p class="eqn"><b>Las reacciones no se pueden obtener solo con el equilibrio global:</b> hay r = {0} reacciones y solo tres ecuaciones (ΣF<sub>x</sub>, ΣF<sub>y</sub>, ΣM). Se obtienen resolviendo a la vez el equilibrio de todos los nudos. Con sus valores, el equilibrio global se cumple:</p>', p.r);
+      const todas = new Set(p.reacciones.map((u) => u.j));
+      p.comprobacion.forEach((eq) => {
+        h += conEsquema(brazosDirectos(eq.terminos, p.O) + linea(eq, null, true) + linea(eq, 'num', false), { O: eq.terminos.some((t) => t.d !== undefined) ? p.O : null, conocidasAntes: todas }, [eq]);
+      });
+      return h;
+    }
     if (p.metodo === 'rotulas') {
       const y = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + _t(' y ') + l[l.length - 1] : l[0]);
       h += _t('<p class="eqn"><b>Hay r = {0} reacciones y solo tres ecuaciones de equilibrio global.</b> Como en los pórticos triarticulados, la estructura se separa por {1}: ', p.r, p.rotulas.length > 1 ? _t('sus rótulas') : _t('su rótula')) +
@@ -281,23 +305,39 @@
       if (p.notaCuerpos) h += _t('<p class="eqn nd-aviso">Esta estructura tiene más de una articulación interior, pero no se presenta separada en cuerpos con sus fuerzas de enlace porque {0}. Se usa el procedimiento general con las rótulas.</p>', S.esc(p.notaCuerpos));
     }
     p.pasos.forEach((s) => {
-      let t = `<h4>${s.titulo}</h4><p class="eqn">${s.nota}</p>${linea(s.ec, null, true)}`;
+      let t = `<h4>${s.titulo}</h4><p class="eqn">${s.nota}</p>${brazosDirectos(s.ec.terminos, s.O)}${linea(s.ec, null, true)}`;
       // si la ecuación tiene reacciones ya calculadas, se escribe también con sus valores
       const previa = (u) => s.conocidasAntes.has(u.j);
       if (s.ec.terminos.some((t0) => t0.inc && previa(t0.inc))) t += linea(s.ec, previa, false);
-      h += conEsquema(t + resueltas(s.resueltas), s);
+      h += conEsquema(t + resueltas(s.resueltas), s, [s.ec]);
     });
     if (p.juntas) {
       let t = _t('<h4>Ecuaciones con más de una incógnita</h4><p class="eqn">Ninguna de estas ecuaciones tiene una sola incógnita: se resuelven juntas.</p>');
-      p.juntas.ecuaciones.forEach((eq) => { t += linea(eq, null, true); });
-      h += conEsquema(t + resueltas(p.juntas.resueltas), p.juntas);
+      p.juntas.ecuaciones.forEach((eq) => { t += brazosDirectos(eq.terminos, p.juntas.O) + linea(eq, null, true); });
+      h += conEsquema(t + resueltas(p.juntas.resueltas), p.juntas, p.juntas.ecuaciones);
     }
     // comprobación
     const c = p.comprobacion;
     const ok = Math.abs(c.suma) <= 1e-6 * Math.max(1, ...c.terminos.map((t) => Math.abs(t.inc ? t.coef * t.inc.valor : t.valor)));
     const todas = new Set(p.reacciones.map((u) => u.j));
-    h += conEsquema(_t('<h4>Comprobación: ΣM<sub>{0}</sub> = 0</h4><p class="eqn">Con todas las reacciones ya calculadas (con su signo), la suma de momentos respecto a otro punto también es nula.</p>{1}{2}', S.esc(p.puntoComprobacion), linea(c, null, true), linea(c, 'num', false).replace(' = 0</span></div>', ` = ${S.num(c.suma)}</span> <span class="${ok ? 'okc' : 'malc'}">${ok ? '✓' : '✗'}</span></div>`)), { O: p.Ocomprobacion, conocidasAntes: todas });
+    h += conEsquema(_t('<h4>Comprobación: ΣM<sub>{0}</sub> = 0</h4><p class="eqn">Con todas las reacciones ya calculadas (con su signo), la suma de momentos respecto a otro punto también es nula.</p>{1}{2}', S.esc(p.puntoComprobacion), brazosDirectos(c.terminos, p.Ocomprobacion) + linea(c, null, true), linea(c, 'num', false).replace(' = 0</span></div>', ` = ${S.num(c.suma)}</span> <span class="${ok ? 'okc' : 'malc'}">${ok ? '✓' : '✗'}</span></div>`)), { O: p.Ocomprobacion, conocidasAntes: todas }, [c]);
     return h;
+  }
+
+  // Alto del esquema final: el que haga falta para que se lea la cota vertical más corta
+  function altoCotas(e) {
+    const ys = [...new Set(e.nudos.map((n) => Math.round(n.y * 1e6) / 1e6))].sort((a, b) => a - b);
+    const min = Math.min(...ys.slice(1).map((y, i) => y - ys[i]));
+    return ys.length > 1 ? Math.max(230, Math.min(480, 34 * (ys[ys.length - 1] - ys[0]) / min)) : 230;
+  }
+
+  // componentes x e y de una reacción inclinada ya calculada
+  function proyeccionFinal(u, tol) {
+    if (!inclinada(u.ux, u.uy) || Math.abs(u.valor) <= tol) return '';
+    return ['x', 'y'].map((q) => {
+      const c = q === 'x' ? u.ux : u.uy;
+      return `<div class="eq"><span class="eql">R<sub>${S.esc(u.nombre.slice(1))}${q}</sub> =</span> <span class="rv">${c < 0 ? '−' : ''}${valR(u.valor)}·${q === 'x' ? _t('cos') : _t('sen')} ${angAgudo(u)} = ${S.num(u.valor * c)} kN</span></div>`;
+    }).join('');
   }
 
   function reaccionesFinales(p, e) {
@@ -305,10 +345,10 @@
     const tol = 1e-9 * Math.max(1, ...p.reacciones.map((u) => Math.abs(u.valor)));
     const neg = p.reacciones.some((u) => u.valor < -tol);
     return '<div class="rfin"><div class="rfint">' + p.reacciones.map((u) =>
-      `<div class="eq"><span class="eql">${htmlR(u.nombre)} =</span> <span class="rv">${S.num(Math.abs(u.valor) <= tol ? 0 : u.valor)} kN · ${Q.sentidoReal(u, tol)}</span></div>`).join('') +
+      `<div class="eq"><span class="eql">${htmlR(u.nombre)} =</span> <span class="rv">${S.num(Math.abs(u.valor) <= tol ? 0 : u.valor)} kN · ${Q.sentidoReal(u, tol)}</span></div>${proyeccionFinal(u, tol)}`).join('') +
       (p.metodo === 'cuerpos' ? (raiz.EA.CuerposG || require('./cuerpos.js')).enlacesFinales(p) : '') +
       (neg ? _t('<p class="eqn">Una reacción negativa tiene sentido contrario al supuesto; en los cálculos se mantiene con su signo. En el esquema y en el dibujo de la estructura cada reacción se ve con su sentido real.</p>') : '') +
-      `</div><figure class="esqfinal rvd">${esquema(e, p, { real: true, cotas: true, valores: true, W: 1150, alto: 230 })}</figure></div>`;
+      `</div><figure class="esqfinal rvd">${esquema(e, p, { real: true, cotas: true, valores: true, W: 1150, alto: altoCotas(e), trazo: { brazos: [], comps: new Map(p.reacciones.map((u) => ['R' + u.j, new Set(['x', 'y'])])) } })}</figure></div>`;
   }
 
   // ---------------------------------------------------------------------
@@ -323,6 +363,41 @@
     return `<g class="mpt mono" transform="translate(${r2(x)} ${r2(f)}) scale(1.35) translate(${r2(-x)} ${r2(-f)})"><path d="M${r2(x - 6)} ${r2(f)}L${r2(x)} ${r2(f - 16)}L${r2(x + 6)} ${r2(f)}Z" class="mpb"/><path d="M${r2(x)} ${r2(f - 16)}V${r2(hy + 5.5)}M${r2(x - 8)} ${r2(f - 11)}L${r2(x)} ${r2(f - 13)}L${r2(x + 8)} ${r2(f - 11)}"/><circle cx="${r2(x)}" cy="${r2(hy)}" r="6" class="mph"/>${d === 'r' ? lado(1) : d === 'l' ? lado(-1) : lado(1) + lado(-1)}</g>`;
   }
 
+  // Lo que el esquema dibuja de unas ecuaciones: las componentes x e y de cada fuerza inclinada
+  // que entran en ellas y las cotas de los brazos (los mismos que se escriben). Admite los
+  // términos de equilibrio.js (inc | carga) y los de cuerpos.js (u | f).
+  function trazado(terminos, conocida) {
+    const comps = new Map(), brazos = [];
+    terminos.forEach((t) => {
+      const u = t.inc || t.u || null, f = t.carga || t.f || null;
+      const enlace = u && u.tipo === 'E';
+      const clave = u ? (enlace ? null : 'R' + u.j) : f;
+      if (clave) { if (!comps.has(clave)) comps.set(clave, new Set()); comps.get(clave).add(t.comp); }
+      if (t.d !== undefined) brazos.push({ comp: t.comp, de: t.de, P: t.P || (u ? u.P : f.P), d: t.d, cls: !u ? 'l' : enlace ? 'e' : conocida(u) ? 'k' : 'r' });
+    });
+    return { comps, brazos };
+  }
+
+  // Filas de cotas de los brazos: las de cada lado de O, de la más corta a la más larga, y las
+  // de lados opuestos comparten fila. Una distancia común a fuerzas distintas se acota una vez.
+  function filasCotas(brazos, O) {
+    const out = { y: [], x: [], ny: 0, nx: 0 };
+    if (!O) return out;
+    ['y', 'x'].forEach((comp) => {
+      const m = new Map();
+      brazos.filter((b) => b.comp === comp).forEach((b) => {
+        const v = comp === 'y' ? b.P.x - O.P.x : b.P.y - O.P.y, key = v.toFixed(6);
+        const lejos = comp === 'y' ? b.P.y : b.P.x;
+        if (!m.has(key)) m.set(key, { v, cls: b.cls, ext: lejos });
+        else { const q = m.get(key); if (q.cls !== b.cls) q.cls = 'm'; q.ext = comp === 'y' ? Math.min(q.ext, lejos) : Math.max(q.ext, lejos); }
+      });
+      const cont = { 1: 0, '-1': 0 };
+      [...m.values()].sort((a, b) => Math.abs(a.v) - Math.abs(b.v)).forEach((q) => { const s = Math.sign(q.v); q.fila = cont[s]; cont[s] += 1; out[comp].push(q); });
+      out['n' + comp] = Math.max(cont[1], cont[-1]);
+    });
+    return out;
+  }
+
   // Esquema de la estructura libre. op:
   //   conocidas: Set de reacciones (j) ya calculadas: en azul, con su valor;
   //   real: reacciones en su sentido real con su módulo (esquema final), todas calculadas;
@@ -331,13 +406,17 @@
   //   solo: Set de ids de nudo: dibuja solo esa parte (sólido libre de un cuerpo);
   //   tinte: Map id de barra → clase (cuerpos en colores); articulaciones: ids de nudo (círculo
   //   hueco); sinCarga: Set de índices de carga que no se dibujan; enlaces: fuerzas de enlace
-  //   [{ P, ux, uy, svg, sabida, valor }] (ux, uy: sentido dibujado).
+  //   [{ P, ux, uy, svg, sabida, valor }] (ux, uy: sentido dibujado);
+  //   trazo: { comps, brazos } de trazado(): componentes de las fuerzas inclinadas y cotas de los
+  //   brazos desde O, en m y con dos decimales.
   function esquema(e, p, op) {
     const solo = op.solo || null;
     const c = solo ? (() => { const ns = e.nudos.filter((n) => solo.has(n.id)); return ns.length ? { x0: Math.min(...ns.map((n) => n.x)), x1: Math.max(...ns.map((n) => n.x)), y0: Math.min(...ns.map((n) => n.y)), y1: Math.max(...ns.map((n) => n.y)) } : null; })() : M.caja(e);
     if (!c) return '';
-    const W = op.W || 460;
-    const padX = op.cotas ? 110 : 88, padT = 64, padB = op.cotas ? 112 : 66, padL = op.cotas ? 220 : 88;
+    const FC = filasCotas(op.trazo ? op.trazo.brazos : [], op.O);
+    const PASO_C = 24, anchoC = FC.nx ? 8 + FC.nx * PASO_C : 0;
+    const W = (op.W || 460) + (op.solo ? anchoC : 0);
+    const padX = (op.cotas ? 110 : 88) + anchoC, padT = 64, padB = (op.cotas ? 112 : 66) + (FC.ny ? 26 + FC.ny * PASO_C : 0), padL = op.cotas ? 220 : op.trazo && !op.solo ? 112 : 88;
     const w = Math.max(c.x1 - c.x0, 1e-6), hh = Math.max(c.y1 - c.y0, 1e-6);
     const k = Math.min((W - padL - padX) / w, op.cotas ? 90 : 60, hh > 1e-6 ? (op.alto || 9e9) / hh : 9e9);
     const H = Math.round(hh * k + padT + padB);
@@ -360,7 +439,7 @@
     const libre = (q) => q.x0 > 1 && q.x1 < W - 1 && q.y0 > 1 && q.y1 < H - 1 && !corta(q) && !cajas.some((o) => q.x0 < o.x1 && q.x1 > o.x0 && q.y0 < o.y1 && q.y1 > o.y0);
     // coloca un texto en el primer hueco libre de la lista de posiciones (x, y de la línea base)
     const rotulo = (cands, txt, cls, ancla) => {
-      const w0 = 6.9 * txt.replace(/<[^>]*>/g, '').length, h0 = 15;
+      const w0 = (/sc-compt/.test(cls) ? 5.9 : 6.9) * txt.replace(/<[^>]*>/g, '').length, h0 = 15;
       const caja = ([x, y, a]) => { const an = a || ancla || 'middle'; const x0 = an === 'middle' ? x - w0 / 2 : an === 'end' ? x - w0 : x; return { x0, y0: y - 12, x1: x0 + w0, y1: y + 3 }; };
       let elegido = cands.find((q) => libre(caja(q)));
       if (!elegido) {
@@ -407,9 +486,12 @@
         lista.forEach((v) => { o += h ? `<circle cx="${r2(P(v))}" cy="${r2(fijo)}" r="2.4" class="cr-ctp"/>` : `<circle cx="${r2(fijo)}" cy="${r2(P(v))}" r="2.4" class="cr-ctp"/>`; });
         for (let i = 1; i < lista.length; i += 1) {
           const m = (P(lista[i]) + P(lista[i - 1])) / 2, t = S.num(lista[i] - lista[i - 1]);
-          if (Math.abs(P(lista[i]) - P(lista[i - 1])) < 26) continue;
+          // tramo corto: su cota, al otro lado de la línea (ninguna se queda sin escribir)
+          const corto = Math.abs(P(lista[i]) - P(lista[i - 1])) < 30, fijo0 = fijo;
+          if (corto) fijo += h ? 18 : 17;
           o += h ? `<text x="${r2(m)}" y="${r2(fijo - 5)}" text-anchor="middle" class="cr-ctt">${t}</text>`
                  : `<text x="${r2(fijo - 5)}" y="${r2(m)}" text-anchor="middle" class="cr-ctt" transform="rotate(-90 ${r2(fijo - 5)} ${r2(m)})">${t}</text>`;
+          fijo = fijo0;
         }
         return o;
       };
@@ -426,6 +508,63 @@
         cajas.push({ x0: xl - (ys.length > 2 ? 44 : 18), y0: Y(c.y1) - 4, x1: xl + 4, y1: Y(c.y0) + 4 });
       }
     }
+    // cotas de los brazos desde el punto de momentos: debajo, las distancias horizontales (de las
+    // fuerzas y componentes verticales); a la derecha, las verticales (de las horizontales)
+    if (op.trazo && op.O) {
+      const xO = X(op.O.P.x), yO = Y(op.O.P.y);
+      const yb = Y(c.y0) + 86, xb = W - 12 - (FC.nx - 1) * PASO_C;
+      const cota = (x1, y1, x2, y2, cls) => `<line x1="${r2(x1)}" y1="${r2(y1)}" x2="${r2(x2)}" y2="${r2(y2)}" class="sc-cota sc-c${cls}"/><circle cx="${r2(x1)}" cy="${r2(y1)}" r="2.2" class="sc-cp${cls}"/><circle cx="${r2(x2)}" cy="${r2(y2)}" r="2.2" class="sc-cp${cls}"/>`;
+      const ref = (x1, y1, x2, y2) => `<line x1="${r2(x1)}" y1="${r2(y1)}" x2="${r2(x2)}" y2="${r2(y2)}" class="sc-ext"/>`;
+      FC.y.forEach((q) => {
+        const x2 = X(op.O.P.x + q.v), yy = yb + q.fila * PASO_C, xm = (xO + x2) / 2;
+        g += ref(x2, Y(q.ext) + 5, x2, yy + 4) + cota(xO, yy, x2, yy, q.cls);
+        g += `<text x="${r2(xm)}" y="${r2(yy - 4)}" text-anchor="middle" class="sc-ct sc-t${q.cls}">${S.num(Math.abs(q.v))}</text>`;
+      });
+      FC.x.forEach((q) => {
+        const y2 = Y(op.O.P.y + q.v), xx = xb + q.fila * PASO_C, ym = (yO + y2) / 2;
+        g += ref(X(q.ext) + 5, y2, xx + 4, y2) + cota(xx, yO, xx, y2, q.cls);
+        g += `<text x="${r2(xx - 4)}" y="${r2(ym)}" text-anchor="middle" class="sc-ct sc-t${q.cls}" transform="rotate(-90 ${r2(xx - 4)} ${r2(ym)})">${S.num(Math.abs(q.v))}</text>`;
+      });
+      if (FC.ny) { g += ref(xO, yO + 5, xO, yb + (FC.ny - 1) * PASO_C + 4); cajas.push({ x0: 0, y0: yb - 17, x1: W, y1: H }); }
+      if (FC.nx) { g += ref(xO + 5, yO, xb + (FC.nx - 1) * PASO_C + 4, yO); cajas.push({ x0: xb - 17, y0: 0, x1: W, y1: H }); }
+    }
+    // brazos perpendiculares directos: su cota, paralela a la recta de O al nudo
+    if (op.trazo && op.O) {
+      const vistos = new Set();
+      // línea de acción hasta el pie, si no es el propio nudo de aplicación
+      const prolonga = (b) => (Math.hypot(b.P.x - b.de.x, b.P.y - b.de.y) < 1e-6 ? '' : `<line x1="${r2(X(b.de.x))}" y1="${r2(Y(b.de.y))}" x2="${r2(X(b.P.x))}" y2="${r2(Y(b.P.y))}" class="sc-ext"/>`);
+      op.trazo.brazos.filter((b) => b.comp === 'n').forEach((b) => {
+        const key = r2(b.P.x) + ';' + r2(b.P.y);
+        if (vistos.has(key)) return;
+        vistos.add(key);
+        const q = S.cotaInclinada([X(op.O.P.x), Y(op.O.P.y)], [X(b.P.x), Y(b.P.y)], S.num(b.d), b.cls, (k) => (corta(k) ? 1 : 0) + (k.y0 < 0 || k.y1 > H || k.x0 < 0 || k.x1 > W ? 30 : 0) + (cajas.some((o) => k.x0 < o.x1 && k.x1 > o.x0 && k.y0 < o.y1 && k.y1 > o.y0) ? 2 : 0), e.nudos.map((n) => [X(n.x), Y(n.y)]), vistos.size - 1);
+        g += q.svg + prolonga(b);
+        cajas.push(...q.cajas);
+      });
+    }
+    // componentes x e y de una fuerza inclinada (a trazos): empujan hacia el nudo o tiran de él
+    // como la fuerza, salvo que así caigan sobre una barra
+    const rotComps = [], rotReac = [];
+    const componentes = (cuales, P, d, tira, cls, clsT, txt) => {
+      if (!cuales || Math.abs(d.x) < 1e-6 || Math.abs(d.y) < 1e-6) return;
+      const x = X(P.x), y = Y(P.y), L = 46;
+      ['x', 'y'].forEach((q) => {
+        if (!cuales.has(q)) return;
+        const ux = q === 'x' ? Math.sign(d.x) : 0, uy = q === 'y' ? Math.sign(d.y) : 0, l = Math.max(24, L * Math.abs(d[q]));
+        const extremo = (t) => { const s = t ? 1 : -1; return [x + s * ux * (l + 6), y + s * uy * (l + 6)]; };
+        const sobre = (t) => { const [a, b] = extremo(t), i = x + (a - x) * 0.35, j = y + (b - y) * 0.35; return corta({ x0: Math.min(a, i) - 1, y0: Math.min(b, j) - 1, x1: Math.max(a, i) + 1, y1: Math.max(b, j) + 1 }); };
+        const t = sobre(tira) && !sobre(!tira) ? !tira : tira;
+        const [ex, ey] = extremo(t), ix = x + (t ? 1 : -1) * ux * 6, iy = y + (t ? 1 : -1) * uy * 6;
+        g += t ? S.flecha(ix, iy, ex, ey, `${cls} sc-comp`, 7) : S.flecha(ex, ey, ix, iy, `${cls} sc-comp`, 7);
+        cajas.push({ x0: Math.min(ex, ix) - 3, y0: Math.min(ey, iy) - 3, x1: Math.max(ex, ix) + 3, y1: Math.max(ey, iy) + 3 });
+        const sx = Math.sign(ex - x), sy = Math.sign(ey - y);
+        rotComps.push(() => {
+          g += rotulo(q === 'x'
+            ? [[ex + sx * 4, ey + 4, sx > 0 ? 'start' : 'end'], [ex, ey - 6, 'middle'], [ex, ey + 15, 'middle'], [ex, ey - 6, sx > 0 ? 'start' : 'end'], [ex, ey + 15, sx > 0 ? 'start' : 'end']]
+            : [[ex, ey + (sy > 0 ? 14 : -5), 'middle'], [ex + 5, ey + (sy > 0 ? 8 : 2), 'start'], [ex - 5, ey + (sy > 0 ? 8 : 2), 'end'], [ex + 5, (ey + y) / 2 + 4, 'start'], [ex - 5, (ey + y) / 2 + 4, 'end']], txt(q), `${clsT} sc-compt`);
+        });
+      });
+    };
     // rótula: círculo hueco
     if (T) {
       const Cn = e.nudos.find((n) => n.nombre === nombreC);
@@ -434,6 +573,12 @@
     (op.articulaciones || []).forEach((id) => {
       const Cn = M.nudo(e, id);
       if (Cn && enSolo(id)) g += `<circle cx="${r2(X(Cn.x))}" cy="${r2(Y(Cn.y))}" r="6" class="cr-art"/>`;
+    });
+    // las flechas de las cargas ocupan su sitio antes que los nombres de los nudos
+    p.datos.cargas.forEach((f, ic) => {
+      const F = Math.hypot(f.fx, f.fy);
+      if (F < 1e-12 || !enSolo(idNombre.get(f.nudo)) || (op.sinCarga && op.sinCarga.has(ic)) || (T && (!enT(f.nudo) || f.nudo === nombreC))) return;
+      for (let q = 8; q <= 40; q += 5) { const x = X(f.P.x) - f.fx / F * q, y = Y(f.P.y) + f.fy / F * q; cajas.push({ x0: x - 2, y0: y - 2, x1: x + 2, y1: y + 2 }); }
     });
     // nombres de los nudos
     e.nudos.forEach((n) => {
@@ -455,6 +600,7 @@
       const t = S.subindice(f.nombre) + (op.valores ? ` = ${S.num(F)} kN` : '');
       const ex = xt - d.x * 4, ey = yt - d.y * 4;
       g += rotulo([[ex, ey - 4, 'middle'], [ex + 5, ey + 4, 'start'], [ex - 5, ey + 4, 'end'], [ex + 5, ey + 16, 'start'], [ex - 5, ey + 16, 'end'], [ex, ey + 16, 'middle']], t, 'cr-lt');
+      if (op.trazo) componentes(op.trazo.comps.get(f), f.P, d, false, 'cr-l', 'cr-lt', (q) => `${S.subindice(f.nombre)}<tspan class="sub" dy="4">${q}</tspan><tspan dy="-4"> = ${S.num(Math.abs(q === 'x' ? f.fx : f.fy))}</tspan>`);
     });
     // reacciones
     const conocidas = op.conocidas || new Set();
@@ -477,7 +623,7 @@
       g += S.flecha(xt, yt, xp, yp, cls, 8);
       cajas.push({ x0: Math.min(xt, xp) - 3, y0: Math.min(yt, yp) - 3, x1: Math.max(xt, xp) + 3, y1: Math.max(yt, yp) + 3 });
       const v = op.real ? Math.abs(u.valor) : u.valor;
-      const t = svgR(u.nombre) + (sabida && !op.sinValores ? ` = ${S.num(Math.abs(v) <= tol ? 0 : v)} kN` : '');
+      const t = svgRt(u.nombre, sabida && !op.sinValores ? ` = ${S.num(Math.abs(v) <= tol ? 0 : v)} kN` : '');
       const tiraDe = Math.hypot(xt - X(u.P.x), yt - Y(u.P.y)) < 10;
       const ex = tiraDe ? xp + d.x * 4 : xt - d.x * 4, ey = tiraDe ? yp + d.y * 4 : yt - d.y * 4;
       const cands = Math.abs(d.x) > 0.7
@@ -488,7 +634,11 @@
           return [[ex + 4 * sx, ey + 4, an], [xm, ey - 7, 'middle'], [xm, ey + 17, 'middle'], [Math.min(xt, xp) * (sx < 0 ? 1 : 0) + Math.max(xt, xp) * (sx < 0 ? 0 : 1), ey - 7, lejos === 'start' ? 'end' : 'start']];
         })()
         : [[ex + 6, ey + (d.y < 0 ? 12 : -2), 'start'], [ex - 6, ey + (d.y < 0 ? 12 : -2), 'end'], [ex, ey + (d.y < 0 ? 16 : -6), 'middle'], [ex + 6, ey + (d.y < 0 ? 28 : -18), 'start']];
-      g += rotulo(cands, t, sabida ? 'cr-kt' : 'cr-rt');
+      // junto a la flecha, por encima o por debajo, sin llegar al nudo; se coloca cuando ya están
+      // dibujadas las flechas de todas las reacciones
+      if (Math.abs(d.x) > 0.7) { const s = Math.sign((xt + xp) / 2 - X(u.P.x)), an = s < 0 ? 'end' : 'start'; cands.push([X(u.P.x) + s * 5, ey - 7, an], [X(u.P.x) + s * 5, ey + 17, an]); }
+      rotReac.push(() => { g += rotulo(cands, t, sabida ? 'cr-kt' : 'cr-rt'); });
+      if (op.trazo) componentes(op.trazo.comps.get('R' + u.j), u.P, d, tiraDe, cls, cls + 't', (q) => (op.real ? svgRt(u.nombre + q, ` = ${S.num(Math.abs(u.valor * (q === 'x' ? u.ux : u.uy)))} kN`) : svgRt(u.nombre, `·${q === 'x' ? _t('cos') : _t('sen')} ${angAgudo(u)}`)));
     });
     // fuerzas de enlace (articulaciones interiores): empujan hacia el nudo; si la cola cae
     // dentro de la parte, tiran desde el nudo (misma fuerza)
@@ -510,6 +660,8 @@
         : [[ex + 6, ey + (d.y < 0 === tiraDe ? -2 : 12), 'start'], [ex - 6, ey + (d.y < 0 === tiraDe ? -2 : 12), 'end'], [ex, ey + (d.y < 0 === tiraDe ? -6 : 16), 'middle']];
       g += rotulo(cands, t, 'cr-et');
     });
+    rotReac.forEach((f) => f());
+    rotComps.forEach((f) => f());
     // orden de resolución (método de los nudos): número en un círculo junto a cada nudo
     if (op.orden) {
       e.nudos.forEach((n) => {
@@ -551,7 +703,7 @@
   // Compatibilidad: croquis con las reacciones supuestas y el primer punto de momentos.
   function croquis(e, p) { return esquema(e, p, { O: p.O, conocidas: new Set() }); }
 
-  const Resultados = { superposicion, leyenda, tabla, equilibrioHTML, reaccionesFinales, croquis, esquema, monigote, CONV, fmtN, GROSOR_MIN, GROSOR_MAX };
+  const Resultados = { superposicion, leyenda, tabla, equilibrioHTML, reaccionesFinales, croquis, esquema, trazado, brazosDirectos, monigote, CONV, fmtN, GROSOR_MIN, GROSOR_MAX };
 
   raiz.EA = raiz.EA || {};
   raiz.EA.Resultados = Resultados;

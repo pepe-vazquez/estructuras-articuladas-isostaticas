@@ -397,9 +397,9 @@ svg text.aviso-union { fill: var(--bad); font-weight: 500; }
 .convt { font-size: 11px; line-height: 1.15; text-align: right; color: var(--mut); }
 .conv svg { display: block; }
 .paso.conesq { display: grid; gap: 8px 16px; padding-top: 10px; border-top: 1px solid var(--line); }
-@media (min-width: 1100px) { .paso.conesq { grid-template-columns: minmax(0, 1fr) 400px; align-items: start; } }
+@media (min-width: 1100px) { .paso.conesq { grid-template-columns: minmax(0, 1fr) minmax(0, 460px); align-items: start; } }
 .pasof { margin: 0; }
-.pasof .croquis { max-width: 400px; }
+.pasof .croquis { max-width: 520px; }
 .rfbox { grid-column: 1 / -1; }
 .rfin { display: grid; gap: 10px; }
 .esqfinal { margin: 0; }
@@ -563,8 +563,11 @@ svg text.aviso-union { fill: var(--bad); font-weight: 500; }
 .croquis .sc-o { fill: #2f9e23; }
 .croquis .sc-ext { stroke: var(--mut); stroke-width: .8; stroke-dasharray: 2 3; opacity: .8; }
 .croquis .sc-cota { stroke-width: 1.2; }
+.croquis .sc-recto { fill: none; stroke: var(--ink); stroke-width: 1; }
 .croquis .sc-cl { stroke: var(--ld); } .croquis .sc-ck { stroke: var(--p); } .croquis .sc-cu { stroke: var(--cN); }
 .croquis .sc-cpl { fill: var(--ld); } .croquis .sc-cpk { fill: var(--p); } .croquis .sc-cpu { fill: var(--cN); }
+.croquis .sc-cr { stroke: var(--re); } .croquis .sc-cpr { fill: var(--re); } .croquis .sc-tr { fill: var(--re); }
+.croquis .sc-ce { stroke: var(--enl); } .croquis .sc-cpe { fill: var(--enl); } .croquis .sc-te { fill: var(--enl); }
 .croquis .sc-ct { font-size: 11.5px; font-family: 'IBM Plex Mono', monospace; }
 .croquis .sc-tl { fill: var(--ld); } .croquis .sc-tk { fill: var(--p); } .croquis .sc-tu { fill: var(--cN); }
 .croquis .sc-lejos { font-size: 12px; fill: var(--mut); }
@@ -575,7 +578,7 @@ svg text.aviso-union { fill: var(--bad); font-weight: 500; }
 .croquis .sc-actt { font-weight: 700; font-size: 14px; }
 .croquis .sc-comp { stroke-width: 1.5; stroke-dasharray: 3 2; }
 .croquis .sc-compt { font-size: 10.5px; }
-.croquis .cr-k.sc-comp, .croquis .cr-l.sc-comp { stroke-width: 1.5; }
+.croquis .cr-k.sc-comp, .croquis .cr-l.sc-comp, .croquis .cr-r.sc-comp { stroke-width: 1.5; }
 .croquis .nd-arc { fill: none; stroke: var(--mut); stroke-width: 1.2; }
 .croquis .nd-arct { font-size: 10.5px; fill: var(--mut); }
 .croquis .nd-ax { stroke: var(--mut); stroke-width: 1.2; }

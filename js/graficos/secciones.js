@@ -9,8 +9,8 @@
        en cian, reacciones del apartado 2 en azul (sentido supuesto, sin valor),
        componentes de las fuerzas inclinadas con su ángulo, cotas de los brazos,
        prolongaciones de las barras hasta el punto de momentos y el monigote;
-     · momentos por componentes (horizontal y vertical) por su brazo, como en
-       el cálculo de reacciones;
+     · brazos con el criterio de js/didactica/brazos.js, como en el cálculo de
+       reacciones;
      · ecuación, sustitución, despeje y resultado; comprobación con las dos
        ecuaciones de proyección; contraste aparte;
      · modo «ocultar resultados»: los esquemas de cada paso no llevan ningún
@@ -37,11 +37,9 @@
   const LEJOS = 2.5;   // un punto de momentos más lejos que 2,5 veces el tamaño de la estructura queda fuera del dibujo
 
   // trigonometría de una componente: «·cos θ» o «·sen θ» (nada si la dirección es horizontal o vertical)
-  const trig = (ux, uy, comp) => { const th = agudo(ux, uy); return recto(th) ? '' : (comp === 'x' ? `·cos ${grados(th)}` : `·sen ${grados(th)}`); };
-  // proyección sobre una dirección n inclinada: «·cos φ», φ = ángulo agudo entre la fuerza y n
-  const trigN = (ux, uy, n) => { const c = Math.min(1, Math.abs(ux * n.x + uy * n.y) / (Math.hypot(ux, uy) || 1)); const ph = Math.acos(c) * 180 / Math.PI; return ph < 1e-6 ? '' : `·cos ${grados(ph)}`; };
-  const tr = (p, ux, uy, comp) => (p.tipo === 'P' && p.eje === 'n' ? trigN(ux, uy, p.n) : trig(ux, uy, comp));
-  const lhsP = (p) => (p.eje === 'n' ? 'ΣF<sub>⊥</sub>' : `ΣF<sub>${p.eje}</sub>`);
+  const trig = (ux, uy, comp) => { if (comp === 'n') return ''; const th = agudo(ux, uy); return recto(th) ? '' : (comp === 'x' ? `·cos ${grados(th)}` : `·sen ${grados(th)}`); };
+  const lhsP = (p) => `ΣF<sub>${p.eje}</sub>`;
+  const magnitud = (f, comp) => Math.abs(comp === 'n' ? Math.hypot(f.fx, f.fy) : comp === 'x' ? f.fx : f.fy);
 
   // Rótulos sin solaparse (EA.Svg.rotulador): el primer hueco libre de las posiciones candidatas.
   const rotulador = (W, H) => S.rotulador({ x0: 0, y0: 0, x1: W, y1: H }, 12.5);
@@ -49,6 +47,16 @@
   const alrededor = (x, y, dx, dy, d) => {
     const px = -dy, py = dx, D = d || 14;
     return [[x + dx * D, y + dy * D + 4], [x + dx * D * 2, y + dy * D * 2 + 4], [x + px * D, y + py * D + 4], [x - px * D, y - py * D + 4], [x + dx * D + px * D, y + dy * D + py * D + 4], [x + dx * D - px * D, y + dy * D - py * D + 4], [x + dx * 2.2 * D, y + dy * 2.2 * D + 4]];
+  };
+
+  // rótulo de una flecha entre (x0, y0) y (x1, y1): a un lado u otro de su mitad, para que no se
+  // confunda con otra que termine en el mismo punto; si no cabe, alrededor del extremo
+  const junto = (x0, y0, x1, y1, txt) => {
+    const semi = 3.6 * txt.replace(/<[^>]*>/g, '').length;   // la mitad del ancho del rótulo
+    const L = Math.hypot(x1 - x0, y1 - y0) || 1, dx = (x1 - x0) / L, dy = (y1 - y0) / L, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    const c = [];
+    [6, 13].forEach((d) => [1, -1].forEach((s) => { const k = s * (d + semi * Math.abs(dy) + 8 * Math.abs(dx)); c.push([mx + dy * k, my - dx * k + 4]); }));
+    return c.concat(alrededor(x1, y1, dx, dy, 13));
   };
 
   // posiciones candidatas para el rótulo de un arco de radio rr centrado en (x, y): sobre su
@@ -142,8 +150,8 @@
     // términos con brazo (para las cotas): conocidas e incógnita
     const brazos = [];
     if (p.tipo === 'M') {
-      p.terminos.forEach((t) => brazos.push({ comp: t.comp, P: t.f.P, cls: t.f.tipo === 'F' ? 'l' : 'k', d: t.d }));
-      p.ti.forEach((t) => brazos.push({ comp: t.comp, P: p.u.P, cls: 'u', d: t.d }));
+      p.terminos.forEach((t) => brazos.push({ comp: t.comp, P: t.P, de: t.de, cls: { F: 'l', R: 'k', U: 'u' }[t.f.tipo], d: t.d }));
+      p.ti.forEach((t) => brazos.push({ comp: t.comp, P: t.P, de: t.de, cls: 'u', d: t.d }));
     }
     const nh = new Set(brazos.filter((b) => b.comp === 'y').map((b) => r2(b.P.x))).size;
     const nv = new Set(brazos.filter((b) => b.comp === 'x').map((b) => r2(b.P.y))).size;
@@ -203,7 +211,17 @@
       // una cota compartida por fuerzas de distinto tipo se dibuja en el color del texto
       const clsDe = new Map();
       brazos.forEach((b) => { const key = b.comp + ':' + r2(b.comp === 'y' ? b.P.x : b.P.y); clsDe.set(key, clsDe.has(key) && clsDe.get(key) !== b.cls ? 'm' : b.cls); });
-      brazos.forEach((b0) => {
+      const direc = new Set();
+      brazos.filter((b) => b.comp === 'n').forEach((b) => {
+        const key = r2(b.P.x) + ';' + r2(b.P.y);
+        if (direc.has(key)) return;
+        direc.add(key);
+        const q = S.cotaInclinada([X(O.x), Y(O.y)], [X(b.P.x), Y(b.P.y)], S.num(b.d), b.cls, (k) => (T.G.some((s) => S.corta(k, X(N[s.a].x), Y(N[s.a].y), X(N[s.b].x), Y(N[s.b].y))) ? 1 : 0) + (k.y0 < 0 || k.y1 > F.H || k.x0 < 0 || k.x1 > F.W ? 30 : 0), N.map((q0) => [X(q0.x), Y(q0.y)]), direc.size - 1);
+        g += q.svg;
+        if (Math.hypot(b.P.x - b.de.x, b.P.y - b.de.y) > 1e-6) g += `<line x1="${r2(X(b.de.x))}" y1="${r2(Y(b.de.y))}" x2="${r2(X(b.P.x))}" y2="${r2(Y(b.P.y))}" class="sc-ext"/>`;
+        q.cajas.forEach((k) => RT.ocupar(k.x0, k.y0, k.x1, k.y1));
+      });
+      brazos.filter((b) => b.comp !== 'n').forEach((b0) => {
         const key = b0.comp + ':' + r2(b0.comp === 'y' ? b0.P.x : b0.P.y);
         const b = Object.assign({}, b0, { cls: clsDe.get(key) });
         if (hechas.has(key)) return;
@@ -249,7 +267,7 @@
     const rotF = [];   // rótulos de las fuerzas: después de los nombres de los nudos
     // componentes de una fuerza inclinada en P (solo las que entran en la ecuación)
     const partes = [];   // rótulos que se colocan al final, cuando ya están todas las flechas
-    const comps = (P, ux0, uy0, comps0, cls, nombre) => {
+    const comps = (P, ux0, uy0, comps0, cls, rotulo) => {
       // dirección unitaria (las cargas llegan con sus componentes en kN)
       const m0 = Math.hypot(ux0, uy0) || 1, ux = ux0 / m0, uy = uy0 / m0;
       if (recto(agudo(ux, uy))) return '';
@@ -260,20 +278,27 @@
         const ln = L * (c === 'x' ? Math.abs(ux) : Math.abs(uy)) + 12;
         o += S.flecha(x + sx * 4, y + sy * 4, x + sx * ln, y + sy * ln, cls + ' sc-comp', 7);
         RT.segmento(x, y, x + sx * ln, y + sy * ln);
-        partes.push(() => RT.poner(alrededor(x + sx * ln, y + sy * ln, sx, sy, 16), `${aSvg(nombre)}${c === 'x' ? _t('·cos θ') : _t('·sen θ')}`, `${cls}t sc-compt`));
+        partes.push(() => RT.poner(alrededor(x + sx * ln, y + sy * ln, sx, sy, 16), aSvg(rotulo(c)), `${cls}t sc-compt`));
       });
       return o;
     };
+    // rótulo de cada componente: el valor en las cargas; en reacciones y barras, como en la ecuación
+    const rotCarga = (f) => (c) => `${htmlF(f.n)}<sub>${c}</sub> = ${S.num(Math.abs(c === 'x' ? f.fx : f.fy))}`;
+    const rotFuerza = (nombre, ux, uy) => (c) => `${nombre}${trig(ux, uy, c)}`;
+    const compsDe = (f) => p.terminos.filter((t) => t.f === f && t.comp !== 'n').map((t) => t.comp);
     // cargas y reacciones de la parte
     const enEc = (f) => p.terminos.some((t) => t.f === f);
     A.ext.forEach((f) => {
       if (f.tipo === 'F') {
         g += llega(f.P, f.fx, f.fy, 'cr-l', htmlF(f.n));
-        if (enEc(f)) g += comps(f.P, f.fx, f.fy, p.terminos.filter((t) => t.f === f).map((t) => t.comp), 'cr-l', htmlF(f.n));
+        if (enEc(f)) g += comps(f.P, f.fx, f.fy, compsDe(f), 'cr-l', rotCarga(f));
       } else {
         g += llega(f.P, f.ux, f.uy, 'cr-k', htmlR(f.n));
+        if (enEc(f)) g += comps(f.P, f.ux, f.uy, compsDe(f), 'cr-k', rotFuerza(htmlR(f.n), f.ux, f.uy));
       }
     });
+    // barras ya calculadas que entran en la ecuación: su componente
+    p.terminos.filter((t) => t.f.tipo === 'U' && !p.comprobar).forEach(({ f }) => { g += comps(f.P, f.ux, f.uy, compsDe(f), 'nd-u', rotFuerza(htmlN(f.n), f.ux, f.uy)); });
     // esfuerzos de las barras cortadas: saliendo de la parte por el corte (tracción supuesta)
     A.U.forEach((u) => {
       const act = u === p.u;
@@ -281,12 +306,12 @@
       const ex = mx + u.ux * L, ey = my - u.uy * L;
       g += S.flecha(mx + u.ux * 4, my - u.uy * 4, ex, ey, 'nd-u' + (act ? ' sc-act' : ''), 9);
       RT.segmento(mx, my, ex, ey);
-      rotF.push(() => RT.poner(alrededor(ex, ey, u.ux, -u.uy, 13), aSvg(htmlN(u.n)), 'nd-ut' + (act ? ' sc-actt' : '')));
+      rotF.push(() => { const t = aSvg(htmlN(u.n)); return RT.poner(junto(mx, my, ex, ey, t), t, 'nd-ut' + (act ? ' sc-actt' : '')); });
     });
     // la incógnita del paso: aplicada en su extremo dentro de la parte, por componentes, y su ángulo
-    if (!recto(agudo(p.u.ux, p.u.uy)) && !(p.tipo === 'P' && p.eje === 'n')) {
+    if (p.u && !recto(agudo(p.u.ux, p.u.uy)) && p.ti[0].comp !== 'n') {
       const P = p.u.P, x = X(P.x), y = Y(P.y), th = agudo(p.u.ux, p.u.uy);
-      g += comps(P, p.u.ux, p.u.uy, p.ti.map((t) => t.comp), 'nd-u', htmlN(p.u.n));
+      g += comps(P, p.u.ux, p.u.uy, p.ti.map((t) => t.comp), 'nd-u', (c) => `${htmlN(p.u.n)}${c === 'x' ? _t('·cos θ') : _t('·sen θ')}`);
       const a0 = p.u.ux >= 0 ? 0 : 180, ph = a0 + ((p.u.ux >= 0) === (p.u.uy >= 0) ? th : -th), rr = 22;
       const m = (a0 + ph) / 2;
       g += S.arco(x, y, rr, a0, ph, 'nd-arc');
@@ -301,17 +326,6 @@
     });
     rotF.forEach((f) => { g += f(); });
     partes.forEach((f) => { g += f(); });
-    // proyección perpendicular a dos barras inclinadas: dirección ⊥ por el punto de aplicación de la
-    // incógnita y ángulo φ entre ambas
-    if (p.tipo === 'P' && p.eje === 'n') {
-      const P = p.u.P, x = X(P.x), y = Y(P.y), n = p.n;
-      const sg = Math.sign(p.u.ux * n.x + p.u.uy * n.y) || 1, nx = n.x * sg, ny = n.y * sg;
-      g += `<line x1="${r2(x - nx * 10)}" y1="${r2(y + ny * 10)}" x2="${r2(x + nx * 46)}" y2="${r2(y - ny * 46)}" class="sc-ref"/>`;
-      const a0 = Math.atan2(ny, nx) * 180 / Math.PI, a1 = Math.atan2(p.u.uy, p.u.ux) * 180 / Math.PI;
-      let d = a1 - a0; while (d > 180) d -= 360; while (d < -180) d += 360;
-      const ph = Math.abs(d), m = (a0 + d / 2) * Math.PI / 180;
-      if (ph > 1e-6) g += S.arco(x, y, 24, a0, a0 + d, 'nd-arc') + RT.poner(enArco(x, y, 24, m * 180 / Math.PI), `φ = ${grados(ph)}`, 'nd-arct');
-    }
     // punto de momentos: monigote (y «O» si no es un nudo)
     if (p.tipo === 'M') {
       if (!lejos) {
@@ -322,9 +336,9 @@
     } else {
       // proyección: eje de la ecuación
       const n = p.n, x0 = 24 + Math.max(0, -n.x) * 42, y0 = 18 + Math.max(0, n.y) * 42;
-      g += S.flecha(x0, y0, x0 + n.x * 42, y0 - n.y * 42, 'nd-ax', 7) + `<text x="${r2(x0 + n.x * 50 + 4)}" y="${r2(y0 - n.y * 50 + 4)}" class="nd-axt">${p.eje === 'n' ? '⊥' : p.eje.toUpperCase()}</text>`;
+      g += S.flecha(x0, y0, x0 + n.x * 42, y0 - n.y * 42, 'nd-ax', 7) + `<text x="${r2(x0 + n.x * 50 + 4)}" y="${r2(y0 - n.y * 50 + 4)}" class="nd-axt">${p.eje.toUpperCase()}</text>`;
     }
-    return `<svg viewBox="0 0 ${F.W} ${F.H}" class="croquis sc-sk" role="img" aria-label="${_t('Esquema de la ecuación de {0}', S.esc(p.u.n))}">${g}</svg>`;
+    return `<svg viewBox="0 0 ${F.W} ${F.H}" class="croquis sc-sk" role="img" aria-label="${p.u ? _t('Esquema de la ecuación de {0}', S.esc(p.u.n)) : _t('Esquema de la ecuación')}">${g}</svg>`;
   }
 
   // Esquema del resultado: la parte con los esfuerzos de las barras cortadas en su sentido real,
@@ -361,7 +375,7 @@
       g += S.flecha(a[0], a[1], a[2], a[3], v > 0 ? 'sc-tra' : 'sc-com', 9);
       RT.segmento(a[0], a[1], a[2], a[3]);
       void s;
-      g += RT.poner(alrededor(mx + u.ux * L, my - u.uy * L, u.ux, -u.uy, 14), `${aSvg(htmlN(u.n))} = ${S.num(Math.abs(v))}`, v > 0 ? 'sc-trat' : 'sc-comt');
+      g += RT.poner(junto(mx, my, mx + u.ux * L, my - u.uy * L, `${htmlN(u.n)} = ${S.num(Math.abs(v))}`), `${aSvg(htmlN(u.n))} = ${S.num(Math.abs(v))}`, v > 0 ? 'sc-trat' : 'sc-comt');
     });
     A.ext.forEach((f) => {
       const m = Math.hypot(f.fx, f.fy);
@@ -381,20 +395,14 @@
       const f = t.f;
       const brazo = p.tipo === 'M' ? `·${S.num(Math.abs(t.d))}` : '';
       if (f.tipo === 'F') {
-        if (p.tipo === 'P' && p.eje === 'n') {
-          // proyección sobre ⊥: módulo de la carga por el coseno de su ángulo con ⊥
-          ts.push({ sg: Math.sign(t.m), t: `${S.num(Math.hypot(f.fx, f.fy))}${trigN(f.fx, f.fy, p.n)}` });
-          return;
-        }
-        const comp = t.comp === 'x' ? f.fx : f.fy;
-        ts.push({ sg: Math.sign(t.m), t: `${S.num(Math.abs(comp))}${brazo}` });
+        ts.push({ sg: Math.sign(t.m), t: `${S.num(magnitud(f, t.comp))}${brazo}` });
       } else {
-        ts.push({ sg: Math.sign(t.coef), t: `${sust ? valR(f.v) : htmlR(f.n)}${tr(p, f.ux, f.uy, t.comp)}${brazo}` });
+        ts.push({ sg: Math.sign(t.coef), t: `${sust ? valR(f.v) : f.tipo === 'U' ? htmlN(f.n) : htmlR(f.n)}${trig(f.ux, f.uy, t.comp)}${brazo}` });
       }
     });
     p.ti.forEach((t) => {
       const brazo = p.tipo === 'M' ? `·${S.num(Math.abs(t.d))}` : '';
-      ts.push({ sg: Math.sign(t.coef), t: `${htmlN(p.u.n)}${tr(p, p.u.ux, p.u.uy, t.comp)}${brazo}` });
+      ts.push({ sg: Math.sign(t.coef), t: `${htmlN(p.u.n)}${trig(p.u.ux, p.u.uy, t.comp)}${brazo}` });
     });
     return ts.map((x, i) => (i === 0 ? (x.sg < 0 ? '−' : '') : (x.sg < 0 ? ' − ' : ' + ')) + x.t).join('') || '0';
   }
@@ -416,6 +424,25 @@
 
   function nombreO(A, p) { return p.nudoO != null ? A.T.nodes[p.nudoO].n : 'O'; }
 
+  // Recta de una barra, con su ángulo: «x = 2,00», «y = 3,00» o «y = 3,00 + tg 26,57°·(x − 2,00)».
+  function recta(o) {
+    if (Math.abs(o.ux) < 1e-9) return `x = ${S.num(o.P.x)}`;
+    if (Math.abs(o.uy) < 1e-9) return `y = ${S.num(o.P.y)}`;
+    const mas = o.uy / o.ux > 0, x0 = Math.abs(o.P.x) < 1e-9 ? 'x' : `(x ${o.P.x < 0 ? '+' : '−'} ${S.num(Math.abs(o.P.x))})`;
+    const y0 = Math.abs(o.P.y) < 1e-9 ? (mas ? '' : '−') : `${S.num(o.P.y)} ${mas ? '+' : '−'} `;
+    return `y = ${y0}${_t('tg')} ${grados(agudo(o.ux, o.uy))}·${x0}`;
+  }
+
+  // Frases que justifican los brazos perpendiculares directos (nada si no hay ninguno).
+  function brazosDirectos(A, p) {
+    const Bz = raiz.EA.Brazos || require('../didactica/brazos.js');
+    const nudo = (P) => A.T.nodes.find((q) => Math.hypot(q.x - P.x, q.y - P.y) < 1e-6).n;
+    const l = p.terminos.map((t) => [t, t.f.tipo === 'F' ? htmlF(t.f.n) : t.f.tipo === 'U' ? htmlN(t.f.n) : htmlR(t.f.n)])
+      .concat(p.ti.map((t) => [t, p.u && htmlN(p.u.n)])).filter(([t]) => t.comp === 'n')
+      .map(([t, f]) => Bz.explica(t, f, p.O, S.esc(nombreO(A, p)), S.esc(nudo(t.P)), S.num));
+    return l.length ? `<p class="eqn brdir">${l.join(' ')}</p>` : '';
+  }
+
   // Un paso por incógnita.
   function pasos(e, A, R) {
     let h = '';
@@ -426,16 +453,20 @@
         const on = nombreO(A, p);
         const donde = p.nudoO != null ? _t('el nudo {0}', S.esc(on)) : _t('el punto O ({0}; {1})', S.num(p.O.x), S.num(p.O.y));
         t = _t('<h4>{0}. {1}: momentos respecto a {2}</h4>', q + 1, htmlN(u.n), S.esc(on));
-        t += _t('<p class="eqn">Las rectas de {0} se cortan en {1}: sus momentos son nulos y solo queda {2}. {3} se supone a tracción y se aplica en {4}, sobre su recta de acción; cada componente por su brazo. Antihorario positivo.</p>', lista(otras), donde, htmlN(u.n), htmlN(u.n), S.esc(A.T.nodes[u.k].n));
+        t += _t('<p class="eqn">Las rectas de {0} se cortan en {1}: sus momentos son nulos y solo queda {2}. {3} se supone a tracción y se aplica en {4}, sobre su recta de acción. Antihorario positivo.</p>', lista(otras), donde, htmlN(u.n), htmlN(u.n), S.esc(A.T.nodes[u.k].n));
+        // O no es un nudo: se dice cómo situarlo, con las rectas de las dos barras
+        if (p.nudoO == null) t += _t('<p class="eqn">Para situar O se cortan las dos rectas: {0}: {1}; {2}: {3}. Los brazos se miden desde O, en horizontal y en vertical.</p>', S.esc(p.otras[0].n), recta(p.otras[0]), S.esc(p.otras[1].n), recta(p.otras[1]));
+        t += brazosDirectos(A, p);
         t += `<div class="eq"><span class="eql">ΣM<sub>${S.esc(on)}</sub> = 0:</span> <span class="rv">${cuerpo(p, false)} = 0</span></div>`;
       } else {
         const ax = p.eje;
-        const dirTxt = ax === 'y' ? 'vertical' : ax === 'x' ? 'horizontal' : _t('perpendicular a ellas (⊥)');
+        const dirTxt = ax === 'y' ? 'vertical' : 'horizontal';
         t = `<h4>${q + 1}. ${htmlN(u.n)}: ${_t('proyección {0}', dirTxt)}</h4>`;
-        t += _t('<p class="eqn">{0} son paralelas{1}: al proyectar las fuerzas en la dirección {2} no aparecen y solo queda {3}.{4}</p>', lista(otras), ax === 'y' ? ' y horizontales' : ax === 'x' ? ' y verticales' : '', dirTxt, htmlN(u.n), ax === 'n' ? _t(' φ: ángulo de cada fuerza con esa dirección.') : '');
+        if (p.conocidas) t += _t('<p class="eqn">{0} son paralelas: sus rectas no se cortan y no hay punto de momentos que elimine las dos. Como ya se conocen, basta una ecuación de proyección, {1}, en la que solo queda {2}.</p>', lista(otras), lhsP(p), htmlN(u.n));
+        else t += _t('<p class="eqn">{0} son paralelas{1}: al proyectar las fuerzas en la dirección {2} no aparecen y solo queda {3}.</p>', lista(otras), ax === 'y' ? ' y horizontales' : ' y verticales', dirTxt, htmlN(u.n));
         t += `<div class="eq"><span class="eql">${lhsP(p)} = 0:</span> <span class="rv">${cuerpo(p, false)} = 0</span></div>`;
       }
-      if (p.terminos.some((x) => x.f.tipo === 'R')) t += `<div class="eq"><span class="eql" style="visibility:hidden" aria-hidden="true">ΣM = 0:</span> <span class="rv">${cuerpo(p, true)} = 0</span></div>`;
+      if (p.terminos.some((x) => x.f.tipo !== 'F')) t += `<div class="eq"><span class="eql" style="visibility:hidden" aria-hidden="true">ΣM = 0:</span> <span class="rv">${cuerpo(p, true)} = 0</span></div>`;
       // se agrupan los términos (sin saltos: conocidos + coeficiente·N = 0) y se despeja; el
       // coeficiente lleva los decimales necesarios para que la división dé el resultado mostrado
       const { dn, dc } = decimales(p);
@@ -480,24 +511,30 @@
     if (A.sensible) h += _t('<p class="msg wa sc-sensible">Corte muy sensible: las tres barras cortadas casi concurren en un punto (o dos son casi paralelas y la estructura está cerca de poder moverse). Los esfuerzos son correctos para estas coordenadas, pero pequeños cambios de geometría los alteran mucho.</p>');
     h += pasos(e, A, R);
     // comprobación con las dos ecuaciones que no se han usado
+    // fuerzas de la parte y su componente escrita: «6,00» (carga) o «(−3,20)·cos 36,87°» (reacción o barra)
+    const fuerzas = A.ext.concat(A.U.map((u) => ({ tipo: 'U', u, n: u.n, P: u.P, ux: u.ux, uy: u.uy, v: A.val.get(u.i) })));
+    const compTxt = (f, c) => (f.tipo === 'F' ? S.num(magnitud(f, c)) : `${valR(f.v)}${trig(f.ux, f.uy, c)}`);
+    const unir = (ts) => ts.map((x, i) => (i === 0 ? (x.sg < 0 && !/^0[,.]00/.test(x.t) ? '−' : '') : (x.sg < 0 ? ' − ' : ' + ')) + x.t).join('') || '0';
     const sumaTxt = (eje) => {
-      const ts = [];
-      A.ext.forEach((f) => { const v = eje === 'x' ? f.fx : f.fy; if (Math.abs(v) > 1e-12) ts.push(v); });
-      A.U.forEach((u) => { const v = A.val.get(u.i) * (eje === 'x' ? u.ux : u.uy); if (Math.abs(v) > 1e-12) ts.push(v); });
-      return ts.map((v, i) => (i === 0 ? (v < 0 ? '−' : '') : (v < 0 ? ' − ' : ' + ')) + S.num(Math.abs(v))).join('') || '0';
+      const de = (f) => (f.tipo === 'F' ? (eje === 'x' ? f.fx : f.fy) : (eje === 'x' ? f.ux : f.uy));
+      return unir(fuerzas.filter((f) => Math.abs(de(f)) > 1e-12).map((f) => ({ sg: Math.sign(de(f)), t: compTxt(f, eje) })));
     };
     const ok = A.comprobacion.ok;
-    h += _t('<div class="paso"><h4>Comprobación</h4><p class="eqn">Con los tres esfuerzos obtenidos (con su signo), las ecuaciones que no se han usado también se cumplen: las de proyección y la de momentos respecto a otro nudo de la parte (momento de cada fuerza, antihorario positivo).</p>');
+    h += `<div class="paso conesq"><div class="pasot">` + _t('<h4>Comprobación</h4><p class="eqn">Con los tres esfuerzos obtenidos (con su signo) se cumplen las dos ecuaciones de proyección y la de momentos respecto a otro nudo de la parte (antihorario positivo).</p>');
     h += `<div class="eq"><span class="eql">ΣF<sub>x</sub> =</span> <span class="rv">${sumaTxt('x')} = ${S.num(A.comprobacion.sx)} <span class="${ok ? 'okc' : 'malc'}">${ok ? '✓' : '✗'}</span></span></div>`;
     h += `<div class="eq"><span class="eql">ΣF<sub>y</sub> =</span> <span class="rv">${sumaTxt('y')} = ${S.num(A.comprobacion.sy)} <span class="${ok ? 'okc' : 'malc'}">${ok ? '✓' : '✗'}</span></span></div>`;
     // y el equilibrio de momentos respecto a otro nudo de la parte (momento de cada fuerza)
     const KM = A.T.nodes[A.comprobacion.nudoM];
-    const mts = [];
-    const momT = (P, fx, fy) => (P.x - KM.x) * fy - (P.y - KM.y) * fx;
-    A.ext.forEach((f) => { const v = momT(f.P, f.fx, f.fy); if (Math.abs(v) > 1e-9) mts.push(v); });
-    A.U.forEach((u) => { const N0 = A.valx.get(u.i), v = momT(u.P, N0 * u.ux, N0 * u.uy); if (Math.abs(v) > 1e-9) mts.push(v); });
-    const mTxt = mts.map((v, i) => (i === 0 ? (v < 0 ? '−' : '') : (v < 0 ? ' − ' : ' + ')) + S.num(Math.abs(v))).join('') || '0';
-    h += `<div class="eq"><span class="eql">ΣM<sub>${S.esc(KM.n)}</sub> =</span> <span class="rv">${mTxt} = ${S.num(A.comprobacion.sm)} <span class="${ok ? 'okc' : 'malc'}">${ok ? '✓' : '✗'}</span></span></div></div>`;
+    const tM = [];
+    // con los mismos brazos que en los pasos (y en el esquema, las mismas cotas)
+    fuerzas.forEach((f) => {
+      const [fx, fy] = f.tipo === 'F' ? [f.fx, f.fy] : [f.ux, f.uy];
+      (raiz.EA.Brazos || require('../didactica/brazos.js')).terminos(A.tramos, KM, f.P, fx, fy).forEach((t) => tM.push(Object.assign({ f }, t)));
+    });
+    const mTxt = unir(tM.map((t) => ({ sg: Math.sign(t.m), t: `${compTxt(t.f, t.comp)}·${S.num(Math.abs(t.d))}` })));
+    const pM = { tipo: 'M', comprobar: true, u: null, O: { x: KM.x, y: KM.y }, nudoO: A.comprobacion.nudoM, otras: [], terminos: tM, ti: [] };
+    h += brazosDirectos(A, pM);
+    h += `<div class="eq"><span class="eql">ΣM<sub>${S.esc(KM.n)}</sub> =</span> <span class="rv">${mTxt} = ${S.num(A.comprobacion.sm)} <span class="${ok ? 'okc' : 'malc'}">${ok ? '✓' : '✗'}</span></span></div></div><figure class="pasof">${pasoSVG(e, A, pM, R)}</figure></div>`;
     // resultado y contraste
     let c = _t('<p class="eqn"><b>Contraste</b> (no interviene en la resolución): <span class="rv">{0}', A.okMotor ? _t('los tres esfuerzos coinciden con el cálculo global de la estructura ✓') : _t('no coinciden con el cálculo global de la estructura ✗'));
     if (op.ambos && op.Tn) {

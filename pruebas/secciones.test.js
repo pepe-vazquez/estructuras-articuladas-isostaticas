@@ -61,11 +61,16 @@ function revisarCorte(e, r, A, txt) {
     // en la ecuación de cada paso solo interviene su incógnita
     if (p.tipo === 'M') {
       p.otras.forEach((o) => cerca(o.ux * (o.P.y - p.O.y) - o.uy * (o.P.x - p.O.x), 0, 1e-7, `${txt}: ${o.n} pasa por el punto de momentos`));
+    } else if (p.conocidas) {
+      // paralelas e inclinadas: entran ya calculadas en ΣFx o ΣFy, nunca en ejes inclinados
+      assert.ok(p.eje === 'x' || p.eje === 'y', `${txt}: eje de la proyección`);
+      p.otras.forEach((o) => assert.ok(A.pasos.indexOf(p) > A.pasos.findIndex((x) => x.u === o), `${txt}: ${o.n} se calcula antes`));
     } else {
       p.otras.forEach((o) => cerca(o.ux * p.n.x + o.uy * p.n.y, 0, 1e-9, `${txt}: ${o.n} perpendicular a la proyección`));
     }
     // la ecuación escrita (símbolos) suma cero con los valores
     const vals = new Map([[`N_${p.u.n}`, p.v]]);
+    p.otras.forEach((o) => vals.set(`N_${o.n}`, A.val.get(o.i)));
     A.reac.forEach((x) => vals.set(`R_${x.name.slice(1)}`, x.v));
     const t1 = SG.cuerpo(p, false), t2 = SG.cuerpo(p, true);
     const tol = 0.03 * Math.max(1, esc / 10) * (1 + p.terminos.length);
@@ -80,8 +85,8 @@ function revisarCorte(e, r, A, txt) {
       if (!lejos) assert.deepStrictEqual([...cotas].sort(), [...brazos].sort(), `${txt} paso ${q + 1}: cotas ${[...cotas]} y brazos ${[...brazos]}`);
       assert.match(svg, /class="mpt mono"/, 'monigote en el punto de momentos');
     }
-    // el esquema del paso no lleva resultados (solo cotas y ángulos)
-    const sinCotas = svg.replace(/<text[^>]*class="sc-ct[^>]*>[^<]*<\/text>/g, '').replace(/[\d,]+°/g, '').replace(/O \(.*?\)/g, '');
+    // el esquema del paso no lleva resultados (solo cotas, ángulos y componentes de las cargas, que son datos)
+    const sinCotas = svg.replace(/<text[^>]*class="cr-lt sc-compt"[^>]*>.*?<\/text>/g, '').replace(/<text[^>]*class="sc-ct[^>]*>[^<]*<\/text>/g, '').replace(/[\d,]+°/g, '').replace(/O \(.*?\)/g, '');
     assert.doesNotMatch(sinCotas.replace(/<[^>]*>/g, ' '), /\d,\d\d/, `${txt}: valores en el esquema del paso`);
   });
 }
@@ -216,11 +221,11 @@ prueba('triarticulada del profesor: corte con reacciones y corte sin ellas, valo
   M.ponerApoyo(e, n.A, 'fijo'); M.ponerApoyo(e, n.B, 'movil', 90); M.ponerApoyo(e, n.D, 'movil', 90);
   M.anadirCarga(e, n.E, 10, -90); M.anadirCarga(e, n.G, 10, 180);
   const r = Calculo.calcular(e);
-  // corte AE, BE, BF: separa {A, B} (con apoyos) del resto; AE y BF paralelas e inclinadas (ΣF⊥)
+  // corte AE, BE, BF: separa {A, B} (con apoyos) del resto; AE y BF paralelas e inclinadas
   const c = idx(e, r, ['AE', 'BE', 'BF']);
   const A = Sec.analizar(e, r, c, null);
   assert.ok(A.ok, A.motivo);
-  assert.ok(A.pasos.some((p) => p.tipo === 'P' && p.eje === 'n'), 'proyección perpendicular a dos paralelas inclinadas');
+  assert.ok(A.pasos[2].tipo === 'P' && A.pasos[2].u.n === 'BE' && A.pasos[2].eje === 'y' && !/[⊥φ]/.test(SG.html(e, r, A, R, { sel: c })), 'BE, al final y con ΣFy: sin ejes inclinados');
   [0, 1].forEach((s) => {
     const B = Sec.analizar(e, r, c, A.partes[s][0]);
     cerca(B.val.get(c[0]), -10 * Math.SQRT2); cerca(B.val.get(c[1]), 0); cerca(B.val.get(c[2]), 0);

@@ -32,7 +32,7 @@
   const nom = (u) => `<span class="${cls(u)}">${htmlU(u)}</span>`;
 
   // factor trigonométrico de una reacción inclinada
-  const trig = (u, comp) => (u.eje || Math.abs(u.ux) < 1e-9 || Math.abs(u.uy) < 1e-9 ? '' : `·${comp === 'x' ? _t('cos') : _t('sen')} ${ang(u.ux, u.uy)}`);
+  const trig = (u, comp) => (comp === 'n' || u.eje || Math.abs(u.ux) < 1e-9 || Math.abs(u.uy) < 1e-9 ? '' : `·${comp === 'x' ? _t('cos') : _t('sen')} ${ang(u.ux, u.uy)}`);
 
   const lhs = (q) => (q.tipo === 'M' ? `ΣM<sub>${S.esc(q.O.nombre)}</sub>` : q.tipo === 'Fx' ? 'ΣF<sub>x</sub>' : 'ΣF<sub>y</sub>');
 
@@ -133,7 +133,7 @@
       let t = `<h4>Paso ${k + 1}. ${tit}</h4>`;
       if (s.tipo === 'sistema') {
         t += _t('<p class="eqn">Ninguna ecuación tiene una sola incógnita: {0} se resuelven juntas.</p>', lista(s.resueltas.map(nom)));
-        s.ecs.forEach((q) => { t += linea(q, (u) => antes.has(u.i), true); });
+        s.ecs.forEach((q) => { t += R.brazosDirectos(q.terms, q.O) + linea(q, (u) => antes.has(u.i), true); });
       } else {
         s.ecs.forEach((q) => {
           const u = pc.U[q.despeje.i];
@@ -141,7 +141,7 @@
             const fuera = q.cb.fz.filter((f) => f.u && f.u !== u && !antes.has(f.u.i) && Math.abs(q.coef[f.u.i]) <= 1e-9).map((f) => nom(f.u));
             t += _t('<p class="eqn">Momentos en {0} de las fuerzas del {1}.{2} Queda una incógnita, {3}.</p>', S.esc(q.O.nombre), cuerpoDe(q.cb), fuera.length ? ' ' + (fuera.length > 1 ? _t('Las líneas de acción de {0} pasan por {1}: no dan momento.', lista([...new Set(fuera)]), S.esc(q.O.nombre)) : _t('La línea de acción de {0} pasa por {1}: no da momento.', lista([...new Set(fuera)]), S.esc(q.O.nombre))) : '', nom(u));
           } else t += _t('<p class="eqn">Fuerzas {0} del {1}. Queda una incógnita, {2}.</p>', q.tipo === 'Fx' ? _t('horizontales (→ positivo)') : _t('verticales (↑ positivo)'), cuerpoDe(q.cb), nom(u));
-          t += linea(q, () => false, true) + despeje(q, q.despeje, u, antes);
+          t += R.brazosDirectos(q.terms, q.O) + linea(q, () => false, true) + despeje(q, q.despeje, u, antes);
         });
       }
       s.resueltas.forEach((u) => {
@@ -149,7 +149,7 @@
         t += `<div class="eq res"><span class="eql">${nom(u)} =</span> <span class="rv">${S.num(v)} kN · ${sentido(u, v, tol, Eq, cbs)}</span></div>`;
         if (u.tipo === 'R' && v === 0) t += _t('<p class="eqn"><span class="rv">{0} es nula <b>con este caso de carga</b>: el apoyo se mantiene en el análisis y con otras cargas puede trabajar.</span></p>', nom(u));
       });
-      const op = { O: s.O, conocidas: reacSet(antes), enlaces: enlaces(cb || cbs[1], antes) };
+      const op = { O: s.O, conocidas: reacSet(antes), enlaces: enlaces(cb || cbs[1], antes), trazo: R.trazado(s.ecs.flatMap((q) => q.terms), (u) => antes.has(u.i)) };
       const fig = cb ? (antes.size ? R.doble(esq(cb, Object.assign({ sinValores: true }, op)), esq(cb, op)) : esq(cb, op)) : '';
       h += `<div class="paso conesq cpo-paso" id="cpo-paso-${k}"><div class="pasot">${t}</div>${fig ? `<figure class="pasof${cb.rol === 'central' ? '' : ' cpo-pf-l'}">${fig}</figure>` : ''}</div>`;
     });
@@ -168,9 +168,12 @@
       let suma = 0, esc = 1;
       T.forEach((t) => { const v = t.inc ? t.coef * t.inc.valor : t.valor; suma += v; esc = Math.max(esc, Math.abs(v)); });
       const eq = { lhs: l, terminos: T };
-      c += R.linea(eq, null, true) + R.linea(eq, 'num', false).replace(' = 0</span></div>', ` = ${S.num(Math.abs(suma) <= 1e-9 * esc ? 0 : suma)}</span> ${ok(Math.abs(suma) <= 1e-6 * esc)}</div>`);
+      const txt = R.linea(eq, null, true) + R.linea(eq, 'num', false).replace(' = 0</span></div>', ` = ${S.num(Math.abs(suma) <= 1e-9 * esc ? 0 : suma)}</span> ${ok(Math.abs(suma) <= 1e-6 * esc)}</div>`);
+      if (!T.some((t) => t.d !== undefined)) { c += txt; return; }
+      // la de momentos, con su esquema: componentes y brazos acotados desde O
+      const op = { O: { P: O.P, nombre: O.nudo }, conocidas: todasR, W: 520, trazo: R.trazado(T, () => true) };
+      c += `<div class="paso conesq"><div class="pasot">${R.brazosDirectos(T, op.O)}${txt}</div><figure class="pasof">${R.doble(R.esquema(e, p, Object.assign({ sinValores: true }, op)), R.esquema(e, p, op))}</figure></div>`;
     });
-    void todasR;
     const ex = (v) => { if (v === 0) return '0'; const [m, x] = v.toExponential(1).split('e'); return `${m.replace('.', _dec())}·10<sup>${x.replace('-', '−').replace('+', '')}</sup>`; };
     c += _t('<p class="eqn">Las reacciones coinciden con el cálculo global de la aplicación (diferencia máxima {0} kN). Comprobación independiente de las fuerzas de enlace: con los axiles de las barras, la suma de las fuerzas que las barras de cada cuerpo lateral hacen sobre su articulación es {1} (diferencia máxima {2} kN). {3}</p>', ex(pc.difMotor), lista(pc.enlaceBarras.map((q) => { const n = S.esc(N(q.id).nombre); return _t('<span class="rv">({0}; {1}) kN</span> en {2}, igual a ({3}<sub>x</sub>; {4}<sub>y</sub>)', S.num(q.fx), S.num(q.fy), n, n, n); })), ex(pc.difBarras), ok(pc.difMotor <= 1e-6 * pc.escala && pc.difBarras <= 1e-6 * pc.escala));
     h += `<div class="paso cpo-compr">${c}</div>`;

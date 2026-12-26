@@ -99,6 +99,7 @@ GitHub Pages actualiza a páxina publicada nun ou dous minutos.
 | v.11 | Decembro 2026 | Revisión didáctica, gráfica e matemática; elección do nó inicial; estruturas con dúas articulacións interiores |
 | v1.0 | Decembro 2026 | Primeira versión completa: «A teoría nunha páxina», exemplo cargado á vista e «Ocultar resultados» xunto ao selector |
 | v1.1 | Decembro 2026 | Castelán, galego e inglés; cinco exames reais; «As miñas estruturas», exportar e importar en SVG e JSON; PDF do exercicio; «Ocultar resultados» destacado e activado ao abrir; README nos tres idiomas |
+| v1.2 | Decembro 2026 | Os esquemas das ecuacións debuxan as compoñentes x e y das forzas inclinadas e acoutan cada brazo en metros e con dous decimais: a distancia perpendicular se está á vista e, se non, as horizontais e verticais; tamén nas comprobacións, no equilibrio por corpos e nas seccións |
 
 ## Probas
 

@@ -154,7 +154,51 @@
     };
   }
 
-  const Svg = { r2, t, dec, esc, num, numCorto, subindice, flecha, arco, texto, apoyoFijo, apoyoMovil, ICONOS, rotulador };
+  // ¿La caja k toca el segmento (x0, y0)–(x1, y1)?
+  function corta(k, x0, y0, x1, y1) {
+    const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3));
+    for (let i = 0; i <= n; i += 1) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; if (x > k.x0 && x < k.x1 && y > k.y0 && y < k.y1) return true; }
+    return false;
+  }
+
+  // Cota de un brazo perpendicular directo, paralela a la recta de O a P (pantalla), con la marca de
+  // ángulo recto en P. coste(caja): lo que molesta algo en esa caja; nudos: puntos [x, y] que no se
+  // pueden tapar. Se elige el lado, la separación y el sitio del texto más libres (a igualdad, debajo,
+  // cerca y centrado). fila: separación mínima, si hay varias. Devuelve { svg, cajas }.
+  function cotaInclinada(O, P, txt, cls, coste, nudos, fila) {
+    const L = Math.hypot(P[0] - O[0], P[1] - O[1]) || 1, t = [(P[0] - O[0]) / L, (P[1] - O[1]) / L];
+    const abajo = t[0] >= 0 ? [-t[1], t[0]] : [t[1], -t[0]];   // normal hacia abajo en pantalla
+    // el texto, por encima de la línea y siempre del derecho
+    let ang = Math.atan2(t[1], t[0]) * 180 / Math.PI;
+    if (ang > 90) ang -= 180; else if (ang <= -90) ang += 180;
+    const up = [Math.sin(ang * Math.PI / 180), -Math.cos(ang * Math.PI / 180)];
+    const caja = (x, y, h) => ({ x0: x - h, y0: y - h, x1: x + h, y1: y + h });
+    const tapa = (k) => nudos.some(([x, y]) => x + 5 > k.x0 && x - 5 < k.x1 && y + 5 > k.y0 && y - 5 < k.y1);
+    let mejor = null;
+    [1, -1].forEach((s) => [0, 1, 2].forEach((f) => [0.5, 0.35, 0.65, 0.2, 0.8].forEach((q) => {
+      const D = 26 + 22 * ((fila || 0) + f), n = [abajo[0] * s, abajo[1] * s];
+      const a = [O[0] + n[0] * D, O[1] + n[1] * D], b = [P[0] + n[0] * D, P[1] + n[1] * D];
+      const m = [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q];
+      const txtC = [caja(m[0] + up[0] * 8, m[1] + up[1] * 8, 16)];   // la caja recta del texto girado
+      const linC = [];
+      for (let i = 0, k = Math.ceil(L / 8); i <= k; i += 1) linC.push(caja(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k, 3));
+      const suma = (l, wn) => l.reduce((z, k) => z + coste(k) + (tapa(k) ? wn : 0), 0);
+      const c = 4 * suma(txtC, 20) + suma(linC, 4) / linC.length * 4 + f * 0.6 + (s < 0 ? 0.3 : 0) + Math.abs(q - 0.5);
+      if (!mejor || c < mejor.c - 1e-9) mejor = { c, n, a, b, m, cajas: linC.concat(txtC) };
+    })));
+    const { n, a, b, m, cajas } = mejor;
+    const linea = (p, q, c) => `<line x1="${r2(p[0])}" y1="${r2(p[1])}" x2="${r2(q[0])}" y2="${r2(q[1])}" class="${c}"/>`;
+    const mas = (p, v, k) => [p[0] + v[0] * k, p[1] + v[1] * k];
+    let g = linea(mas(O, n, 6), mas(a, n, 4), 'sc-ext') + linea(mas(P, n, 6), mas(b, n, 4), 'sc-ext') + linea(a, b, `sc-cota sc-c${cls}`);
+    [a, b].forEach((p) => { g += `<circle cx="${r2(p[0])}" cy="${r2(p[1])}" r="2.2" class="sc-cp${cls}"/>`; });
+    const e1 = mas(P, t, -9), e2 = mas(e1, n, 9), e3 = mas(P, n, 9);
+    g += `<path d="M${r2(e1[0])} ${r2(e1[1])}L${r2(e2[0])} ${r2(e2[1])}L${r2(e3[0])} ${r2(e3[1])}" class="sc-recto"/>`;
+    const q = [m[0] + up[0] * 4, m[1] + up[1] * 4];
+    g += `<text x="${r2(q[0])}" y="${r2(q[1])}" text-anchor="middle" class="sc-ct sc-t${cls}" transform="rotate(${r2(ang)} ${r2(q[0])} ${r2(q[1])})">${txt}</text>`;
+    return { svg: g, cajas };
+  }
+
+  const Svg = { r2, t, dec, esc, num, numCorto, subindice, flecha, arco, texto, apoyoFijo, apoyoMovil, ICONOS, rotulador, corta, cotaInclinada };
 
   raiz.EA = raiz.EA || {};
   raiz.EA.Svg = Svg;

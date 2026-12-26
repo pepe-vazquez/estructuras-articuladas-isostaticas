@@ -99,6 +99,7 @@ GitHub Pages actualiza la página publicada en uno o dos minutos.
 | v.11 | Diciembre 2026 | Revisión didáctica, gráfica y matemática; elección del nudo inicial; estructuras con dos articulaciones interiores |
 | v1.0 | Diciembre 2026 | Primera versión completa: «La teoría en una página», ejemplo cargado a la vista y «Ocultar resultados» junto al selector |
 | v1.1 | Diciembre 2026 | Castellano, gallego e inglés; cinco exámenes reales; «Mis estructuras», exportar e importar en SVG y JSON; PDF del ejercicio; «Ocultar resultados» destacado y activado al abrir; README en los tres idiomas |
+| v1.2 | Diciembre 2026 | Los esquemas de las ecuaciones dibujan las componentes x e y de las fuerzas inclinadas y acotan cada brazo en metros y con dos decimales: la distancia perpendicular si está a la vista y, si no, las horizontales y verticales; también en las comprobaciones, el equilibrio por cuerpos y las secciones |
 
 ## Pruebas
 

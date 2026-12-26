@@ -99,6 +99,7 @@ GitHub Pages updates the published page within a minute or two.
 | v.11 | December 2026 | Teaching, graphic and mathematical review; choice of the starting joint; structures with two interior hinges |
 | v1.0 | December 2026 | First complete version: “Theory on one page”, loaded example shown, and “Hide results” next to the selector |
 | v1.1 | December 2026 | Spanish, Galician and English; five real exams; “My structures”, SVG and JSON export and import; exercise PDF; “Hide results” highlighted and on when the app opens; README in three languages |
+| v1.2 | December 2026 | The diagram of each equation shows the x and y components of inclined forces and dimensions every lever arm in metres to two decimals: the perpendicular distance when it can be read directly, otherwise the horizontal and vertical ones; also in the checks, the equilibrium of bodies and the method of sections |
 
 ## Tests
 

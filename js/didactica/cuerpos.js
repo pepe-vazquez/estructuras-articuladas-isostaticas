@@ -20,6 +20,7 @@
   const _t = (s, ...a) => (raiz.EA && raiz.EA.I18n ? raiz.EA.I18n.t(s, ...a) : (a.length ? String(s).replace(/\{(\d+)\}/g, (m, i) => (a[i] != null ? a[i] : m)) : s));
 
   const M = (raiz.EA && raiz.EA.Modelo) || require('../editor/modelo.js');
+  const Bz = (raiz.EA && raiz.EA.Brazos) || require('./brazos.js');
   const Motor = (raiz.EA && raiz.EA.Motor) || require('../nucleo/motor.js');
 
   const EPS = 1e-9;
@@ -175,6 +176,7 @@
     });
     const cargaEnRotula = D.cargas.filter((f) => dec.rotulas.includes(idDe.get(f.nudo)) && Math.hypot(f.fx, f.fy) >= 1e-12);
     // ecuaciones de un cuerpo
+    const tramos = Bz.tramosDe(e);
     const ecuacion = (cb, tipo, O) => {
       const coef = new Array(nU).fill(0);
       let cte = 0;
@@ -191,23 +193,17 @@
             const v = c === 'x' ? f.fx : f.fy;
             if (Math.abs(v) < EPS * Math.max(1, Math.hypot(f.fx, f.fy))) return;
             cte += v;
-            terms.push({ v, f: f.carga });
+            terms.push({ v, comp: c, f: f.carga });
           }
         } else {
-          ['y', 'x'].forEach((c) => {
-            const P = f.u ? f.u.P : f.P;
-            const d = c === 'y' ? P.x - O.P.x : -(P.y - O.P.y);
-            if (Math.abs(d) < EPS) return;
+          // criterio de brazos.js: entera por su distancia perpendicular, si está a la vista, o por componentes
+          Bz.terminos(tramos, O.P, f.u ? f.u.P : f.P, f.u ? f.s * f.u.ux : f.fx, f.u ? f.s * f.u.uy : f.fy).forEach((t) => {
             if (f.u) {
-              const k = f.s * (c === 'x' ? f.u.ux : f.u.uy) * d;
-              if (Math.abs(k) < EPS) return;
-              coef[f.u.i] += k;
-              terms.push({ u: f.u, k, comp: c, d, s: f.s });
+              coef[f.u.i] += t.m;
+              terms.push({ u: f.u, k: t.m, comp: t.comp, d: t.d, P: t.P, de: t.de, s: f.s });
             } else {
-              const v = (c === 'x' ? f.fx : f.fy);
-              if (Math.abs(v) < EPS * Math.max(1, Math.hypot(f.fx, f.fy))) return;
-              cte += v * d;
-              terms.push({ v: v * d, comp: c, d, fv: v, f: f.carga });
+              cte += t.m;
+              terms.push({ v: t.m, comp: t.comp, d: t.d, P: t.P, de: t.de, fv: t.comp === 'n' ? Math.hypot(f.fx, f.fy) : t.comp === 'x' ? f.fx : f.fy, f: f.carga });
             }
           });
         }

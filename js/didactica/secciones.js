@@ -8,9 +8,9 @@
    con cada barra cortada uniendo las dos, y con las tres ecuaciones de
    equilibrio de la parte independientes.
    Procedimiento (Ritter, como en la referencia): cada esfuerzo se obtiene con
-   ΣM respecto al punto donde se cortan las rectas de las otras dos barras. Los
-   momentos se calculan con las componentes horizontal y vertical de cada
-   fuerza por su brazo (como en el cálculo de reacciones y en la materia).
+   ΣM respecto al punto donde se cortan las rectas de las otras dos barras. El
+   brazo de cada fuerza, con el criterio de brazos.js (como en las reacciones).
+   Si las otras dos son paralelas, con ΣFx o ΣFy: nunca con ejes inclinados.
    El esfuerzo de una barra cortada se supone a tracción: sale de la parte
    considerada y se aplica en el extremo de la barra que está en esa parte.
    El cálculo solo usa la geometría, las cargas y, si la parte tiene apoyos, las
@@ -22,6 +22,7 @@
   // Textos en el idioma elegido (js/i18n.js); sin ese módulo, en castellano.
   const _t = (s, ...a) => (raiz.EA && raiz.EA.I18n ? raiz.EA.I18n.t(s, ...a) : (a.length ? String(s).replace(/\{(\d+)\}/g, (m, i) => (a[i] != null ? a[i] : m)) : s));
 
+  const Bz = (raiz.EA && raiz.EA.Brazos) || require('./brazos.js');
   const Nudos = (raiz.EA && raiz.EA.Nudos) || require('./nudos.js');
 
   const cruz = (ax, ay, bx, by) => ax * by - ay * bx;
@@ -35,17 +36,6 @@
     if (Math.abs(d) < 1e-12) return null;
     const t = cruz(Q.x - P.x, Q.y - P.y, v.x, v.y) / d;
     return { x: P.x + t * u.x, y: P.y + t * u.y };
-  }
-
-  // Términos del momento respecto a O de una fuerza (fx, fy) aplicada en P, por componentes
-  // (antihorario +): Fx con brazo vertical (P.y − O.y) y Fy con brazo horizontal (P.x − O.x).
-  //   m = −(P.y − O.y)·Fx + (P.x − O.x)·Fy
-  function terminosMomento(O, P, fx, fy) {
-    const t = [];
-    const dy = P.y - O.y, dx = P.x - O.x;
-    if (Math.abs(fx) > 1e-12 && Math.abs(dy) > 1e-9) t.push({ comp: 'x', d: dy, m: -dy * fx });
-    if (Math.abs(fy) > 1e-12 && Math.abs(dx) > 1e-9) t.push({ comp: 'y', d: dx, m: dx * fy });
-    return t;
   }
 
   // Rango de una matriz pequeña (eliminación con pivote).
@@ -154,50 +144,61 @@
     const tam = Math.max(1, ...N.map((p) => Math.abs(p.x)), ...N.map((p) => Math.abs(p.y)));
     // nulo: el mismo criterio que el motor y los nudos; solo para presentar (vx: sin redondear)
     const tolN = Nudos.umbralNulo(T.F), pres = (v) => (Math.abs(v) <= tolN ? 0 : v);
-    // un paso por incógnita: ΣM en la intersección de las otras dos (Ritter)
-    const pasos = U.map((u) => {
+    // ecuación de proyección en un eje, con la incógnita u y las fuerzas conocidas fs
+    const proyeccion = (u, otras, eje, fs) => {
+      const pr = (x, y) => (eje === 'x' ? x : y);
+      const terminos = [];
+      fs.forEach((f) => {
+        if (f.tipo === 'F') { const v = pr(f.fx, f.fy); if (Math.abs(v) > 1e-9 * Math.hypot(f.fx, f.fy)) terminos.push({ f, comp: eje, m: v }); } else {
+          const un = pr(f.ux, f.uy);
+          if (Math.abs(un) > 1e-9) terminos.push({ f, comp: eje, coef: un, m: un * f.v });
+        }
+      });
+      const c = pr(u.ux, u.uy), suma = terminos.reduce((a, t) => a + t.m, 0), vx = -suma / c;
+      return { u, tipo: 'P', eje, n: { x: pr(1, 0), y: pr(0, 1) }, O: null, nudoO: null, otras, terminos, ti: [{ comp: eje, coef: c }], c, suma, vx, v: pres(vx) };
+    };
+    const tramos = T.G.map((g) => [N[g.a], N[g.b]]);
+    const momento = (O, f) => Bz.terminos(tramos, O, f.P, f.ux, f.uy);
+    // un paso por incógnita: ΣM en la intersección de las otras dos (Ritter). Si las otras dos son
+    // paralelas e inclinadas, su paso va al final, con ellas ya conocidas (paralelas, más abajo).
+    const pasos = [];
+    let pendiente = null;
+    U.forEach((u) => {
       const o = U.filter((x) => x !== u);
       const O = lineX(o[0].P, { x: o[0].ux, y: o[0].uy }, o[1].P, { x: o[1].ux, y: o[1].uy });
       if (!O) {
-        // las otras dos son paralelas: proyección perpendicular a ellas (ΣFy si son horizontales,
-        // ΣFx si son verticales, ΣF⊥ si son inclinadas); n: dirección de la proyección
-        const eje = Math.abs(o[0].uy) < 1e-12 ? 'y' : Math.abs(o[0].ux) < 1e-12 ? 'x' : 'n';
-        let n = eje === 'y' ? { x: 0, y: 1 } : eje === 'x' ? { x: 1, y: 0 } : { x: -o[0].uy, y: o[0].ux };
-        if (eje === 'n' && n.y < 0) n = { x: -n.x, y: -n.y };   // ⊥ hacia arriba
-        const pr = (x, y) => x * n.x + y * n.y;
-        const terminos = [];
-        ext.forEach((f) => {
-          if (f.tipo === 'F') { const v = pr(f.fx, f.fy); if (Math.abs(v) > 1e-9 * Math.hypot(f.fx, f.fy)) terminos.push({ f, comp: eje, m: v }); } else {
-            const un = pr(f.ux, f.uy);
-            if (Math.abs(un) > 1e-9) terminos.push({ f, comp: eje, coef: un, m: un * f.v });
-          }
-        });
-        const c = pr(u.ux, u.uy);
-        const suma = terminos.reduce((a, t) => a + t.m, 0);
-        const vx = -suma / c;
-        return { u, tipo: 'P', eje, n, O: null, nudoO: null, otras: o, terminos, ti: [{ comp: eje, coef: c }], c, suma, vx, v: pres(vx) };
+        // las otras dos son paralelas: no aparecen en ΣFy si son horizontales ni en ΣFx si son verticales
+        const eje = Math.abs(o[0].uy) < 1e-12 ? 'y' : Math.abs(o[0].ux) < 1e-12 ? 'x' : null;
+        if (eje) pasos.push(proyeccion(u, o, eje, ext)); else pendiente = { u, o };
+        return;
       }
       const nd = N.findIndex((p) => Math.hypot(p.x - O.x, p.y - O.y) < 1e-7 * tam);
       const terminos = [];
       ext.forEach((f) => {
         if (f.tipo === 'F') {
-          terminosMomento(O, f.P, f.fx, f.fy).forEach((t) => terminos.push(Object.assign({ f }, t)));
+          Bz.terminos(tramos, O, f.P, f.fx, f.fy).forEach((t) => terminos.push(Object.assign({ f }, t)));
         } else {
           // reacción: por su dirección supuesta (aparece aunque valga 0: no se delata su valor)
-          terminosMomento(O, f.P, f.ux, f.uy).forEach((t) => terminos.push({ f, comp: t.comp, d: t.d, coef: t.m, m: t.m * f.v }));
+          momento(O, f).forEach((t) => terminos.push({ f, comp: t.comp, P: t.P, de: t.de, d: t.d, coef: t.m, m: t.m * f.v }));
         }
       });
-      // la incógnita, por componentes (N·cos θ, N·sen θ) con su brazo
-      const ti = [];
-      const dy = u.P.y - O.y, dx = u.P.x - O.x;
-      if (Math.abs(u.ux) > 1e-12 && Math.abs(dy) > 1e-9) ti.push({ comp: 'x', d: dy, coef: -dy * u.ux });
-      if (Math.abs(u.uy) > 1e-12 && Math.abs(dx) > 1e-9) ti.push({ comp: 'y', d: dx, coef: dx * u.uy });
+      // la incógnita
+      const ti = momento(O, u).map((t) => ({ comp: t.comp, P: t.P, de: t.de, d: t.d, coef: t.m }));
       const c = ti.reduce((a, t) => a + t.coef, 0);
       const suma = terminos.reduce((a, t) => a + t.m, 0);
       const vx = -suma / c;
       // otras dos: pasan por O (brazo nulo)
-      return { u, tipo: 'M', O, nudoO: nd >= 0 ? nd : null, otras: o, terminos, ti, c, suma, vx, v: pres(vx) };
+      pasos.push({ u, tipo: 'M', O, nudoO: nd >= 0 ? nd : null, otras: o, terminos, ti, c, suma, vx, v: pres(vx) });
     });
+    if (pendiente) {
+      // las otras dos, ya calculadas por momentos, entran como fuerzas conocidas en ΣFx o ΣFy: la
+      // de menos términos y, a igualdad, la que da más peso a la incógnita
+      const { u, o } = pendiente;
+      const otras = o.map((x) => { const v = pasos.find((p) => p.u === x).vx; return { tipo: 'U', n: x.n, k: x.k, P: x.P, ux: x.ux, uy: x.uy, v, fx: v * x.ux, fy: v * x.uy }; });
+      const op = ['x', 'y'].map((eje) => proyeccion(u, o, eje, ext.concat(otras))).filter((p) => Math.abs(p.c) > 0.05);
+      op.sort((a, b) => a.terminos.length - b.terminos.length || Math.abs(b.c) - Math.abs(a.c));
+      pasos.push(Object.assign(op[0], { conocidas: o, amplif: 1 / Math.abs(cruz(u.ux, u.uy, o[0].ux, o[0].uy)) }));
+    }
     const val = new Map(pasos.map((p) => [p.u.i, p.v]));     // para presentar
     const valx = new Map(pasos.map((p) => [p.u.i, p.vx]));   // sin redondear
     // comprobación con las ecuaciones que no se han usado: ΣFx, ΣFy y ΣM respecto a un nudo de la
@@ -220,9 +221,9 @@
     const difMotor = Math.max(...U.map((u, q) => Math.abs(valx.get(u.i) - motor[q])));
     // sensibilidad del corte: con las tres barras casi concurrentes o casi paralelas, una
     // fuerza unidad produce esfuerzos muy grandes en las barras cortadas
-    const amplif = Math.max(...pasos.map((p) => Math.abs(1 / p.c) * (p.tipo === 'M' ? tam : 1)));
+    const amplif = Math.max(...pasos.map((p) => (p.amplif || Math.abs(1 / p.c)) * (p.tipo === 'M' ? tam : 1)));
     return {
-      T, ok: true, partes, lado, propuesta: prop, ladoDe, ext, reac, U, pasos, val, valx,
+      T, tramos, ok: true, partes, lado, propuesta: prop, ladoDe, ext, reac, U, pasos, val, valx,
       comprobacion: { sx, sy, sm, nudoM: kM, ok: Math.abs(sx) <= tolF && Math.abs(sy) <= tolF && Math.abs(sm) <= tolM },
       motor, okMotor: difMotor <= 1e-8 * escala, difMotor, sinApoyos: reac.length === 0,
       amplif, sensible: amplif > LIM_AMPLIF
@@ -239,7 +240,7 @@
     return false;
   }
 
-  const Secciones = { analizar, validar, propuesta, lineX, terminosMomento, rango, hayCorte };
+  const Secciones = { analizar, validar, propuesta, lineX, rango, hayCorte };
 
   raiz.EA = raiz.EA || {};
   raiz.EA.Secciones = Secciones;

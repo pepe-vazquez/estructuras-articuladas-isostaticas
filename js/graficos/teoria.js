@@ -380,7 +380,7 @@ ${fig(fig5(), _t('Sentidos reales: las dos barras salen comprimidas y empujan el
 <ul>
 <li>${_t('Para obtener todos los esfuerzos desconocidos de un solo corte, procura que haya como máximo tres y que las ecuaciones sean independientes.')}</li>
 <li>${_t('Para calcular uno de ellos, toma momentos en la intersección de las líneas de acción de los otros dos. Ese punto puede quedar fuera de la cercha.')}</li>
-<li>${_t('Si dos fuerzas desconocidas son paralelas, proyecta perpendicularmente a ellas para eliminarlas de la ecuación.')}</li>
+<li>${_t('Si dos fuerzas desconocidas son horizontales, usa ΣFy; si son verticales, ΣFx: no aparecen en la ecuación.')}</li>
 <li>${_t('Si las tres líneas de acción son concurrentes o las tres son paralelas, las ecuaciones de una sola parte no permiten determinar simultáneamente los tres esfuerzos.')}</li>
 </ul>
 ${fig(fig7(), _t('Sólido libre: parte izquierda del corte. Con momentos en O, donde se cortan las prolongaciones de los dos cordones, solo queda N<sub>d</sub>. O es un punto auxiliar, no un nudo.'))}`);
