@@ -368,18 +368,28 @@
   // Como en la aplicación de diagramas: los resultados se tapan y se descubren uno a uno al
   // pulsarlos. Las figuras con fuerzas ya calculadas muestran su planteamiento hasta que se
   // pulsan; el dibujo de la estructura no lleva resultados mientras la opción está activa.
+  // Se cambia con el recuadro que hay sobre el dibujo o con las casillas de los apartados 2 y 3.
+  function pintarOcultar() {
+    document.querySelectorAll('.ocultar-chk').forEach((o) => { o.checked = ocultar; });
+    document.body.classList.toggle('hideres', ocultar);
+    $('ocultar1').setAttribute('aria-pressed', !ocultar);
+    $('ocultar1').classList.toggle('visto', !ocultar);
+    $('oct').textContent = ocultar ? _t('Resultados ocultos') : _t('Resultados visibles');
+    $('och').textContent = ocultar ? _t('Resuelve a mano primero.') : _t('Solución completa.');
+    $('ocp').textContent = ocultar ? _t('Pulsa para mostrarlos') : _t('Pulsa para ocultarlos');
+  }
+  function ponerOcultar(v) {
+    ocultar = v;
+    pintarOcultar();
+    document.querySelectorAll('.shown').forEach((n) => n.classList.remove('shown'));
+    editor.dibujar();
+    pintarOpcionesResultados();
+  }
   document.querySelectorAll('.ocultar-chk').forEach((c) => {
-    c.addEventListener('change', () => {
-      ocultar = c.checked;
-      document.querySelectorAll('.ocultar-chk').forEach((o) => { o.checked = ocultar; });
-      document.body.classList.toggle('hideres', ocultar);
-      document.querySelectorAll('.shown').forEach((n) => n.classList.remove('shown'));
-      editor.dibujar();
-      pintarOpcionesResultados();
-    });
+    c.addEventListener('change', () => ponerOcultar(c.checked));
   });
-  document.querySelectorAll('.ocultar-chk').forEach((o) => { o.checked = ocultar; });
-  document.body.classList.toggle('hideres', ocultar);
+  $('ocultar1').addEventListener('click', () => ponerOcultar(!ocultar));
+  pintarOcultar();
   document.addEventListener('click', (ev) => {
     if (!ocultar || ev.target.closest('button, a, input, select, tr[data-barra] td:first-child, .eligiendo')) return;
     const rv = ev.target.closest('.rv, .rvd, .rvw');
@@ -1111,6 +1121,7 @@
       rellenarEjemplos();
       const th = $('teoria-c');
       if (th && raiz.EA.Teoria) th.innerHTML = raiz.EA.Teoria.html();
+      pintarOcultar();
       pintarOpcionesResultados();
       editor.dibujar();
       actualizar(false);

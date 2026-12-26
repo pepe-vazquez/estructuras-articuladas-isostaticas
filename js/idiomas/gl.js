@@ -871,7 +871,12 @@
     "1 curva o arco": "1 curva ou arco",
     "1 trazo de una capa de cotas, cargas, apoyos o textos": "1 trazo dunha capa de cotas, cargas, apoios ou textos",
     "1 círculo, imagen u otro elemento": "1 círculo, imaxe ou outro elemento",
-    "Los resultados aparecen tapados: pulsa cada valor para descubrirlo, o desmarca esta casilla para verlos todos.": "Os resultados aparecen tapados: preme cada valor para descubrilo, ou desmarca esta caixa para velos todos."
+    "Resultados ocultos": "Resultados ocultos",
+    "Resultados visibles": "Resultados visibles",
+    "Resuelve a mano primero.": "Resolve a man primeiro.",
+    "Solución completa.": "Solución completa.",
+    "Pulsa para mostrarlos": "Preme para mostralos",
+    "Pulsa para ocultarlos": "Preme para ocultalos"
   });
   if (typeof module !== 'undefined' && module.exports) module.exports = D.gl;
 })(typeof window !== 'undefined' ? window : globalThis);

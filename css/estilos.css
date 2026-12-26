@@ -687,15 +687,7 @@ svg text.aviso-union { fill: var(--bad); font-weight: 500; }
 .thf .th-lt { color: var(--ld); font-weight: 600; }
 .tht .num { white-space: nowrap; }
 
-/* ===== Ejemplo cargado y «Ocultar resultados» junto al selector (v1.0) ===== */
-.ctl .ctl-oc { flex: 1 1 100%; align-items: flex-start; gap: 12px; padding: 11px 14px; font-size: 15.5px;
-  color: var(--ink); background: color-mix(in srgb, var(--warn) 13%, var(--bg)); border: 2px solid var(--warn); border-radius: 10px; }
-.ctl .ctl-oc input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--warn); cursor: pointer; }
-.ctl .ctl-oc .oct { display: flex; flex-direction: column; gap: 3px; }
-.ctl .ctl-oc b { font-weight: 700; }
-.ctl .ctl-oc .och { display: none; font-size: 14px; color: var(--mut); }
-.ctl .ctl-oc:has(input:checked) .och { display: block; }
-.ctl .ctl-oc:not(:has(input:checked)) { background: transparent; border-color: var(--line); }
+/* ===== Ejemplo cargado, junto al selector (v1.0) ===== */
 .exinfo { margin: 10px 0 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; }
 .exinfo p { margin: 0; }
 .exinfo .exn .t { margin-right: 4px; }
@@ -767,3 +759,14 @@ svg text.aviso-union { fill: var(--bad); font-weight: 500; }
 .svgprev text { font-size: 11px; fill: var(--mut); }
 .pdfbox .svgesc { align-items: center; }
 .pdfbox .svgesc select { min-height: 36px; font-size: 14px; }
+
+/* ===== Recuadro «Resultados ocultos» junto al título del dibujo (igual que en la aplicación de cables) ===== */
+.ocu { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 14px; text-align: left; font: inherit; font-size: 14.5px; line-height: 1.4; color: var(--ink); cursor: pointer; border: 2px solid var(--warn); border-radius: 12px; background: color-mix(in srgb, var(--warn) 13%, var(--bg)); }
+.ocu:hover { background: color-mix(in srgb, var(--warn) 22%, var(--bg)); }
+.ocu b { font-size: 16px; line-height: 1.25; } .ocu .ocp { font-weight: 600; color: var(--warn); }
+.ocu .ojo { width: 34px; height: 34px; flex: none; fill: none; stroke: var(--warn); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ocu.visto { background: var(--bg); border-color: var(--line); } .ocu.visto:hover { background: var(--panel); } .ocu.visto .tacha { display: none; } .ocu.visto .ojo { stroke: var(--p); } .ocu.visto .ocp { color: var(--p); }
+.fhd > h3 { flex: none; } .fhd .bbar { flex-basis: 100%; margin-left: 0; }
+.fhd .ocu { flex: 1 1 400px; min-height: 40px; padding: 5px 14px; gap: 2px 12px; border-width: 1.5px; border-radius: 9px; font-size: 14.5px; }
+.fhd .ocu b { font-size: 15px; } .fhd .ocu .ojo { width: 24px; height: 24px; } .fhd .ocu .ocp { margin-left: auto; }
+@media (max-width: 600px) { .fhd .ocu { flex-basis: 100%; padding: 8px 12px; } .fhd .ocu .ocp { margin-left: 0; } }

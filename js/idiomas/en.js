@@ -871,7 +871,12 @@
     "1 curva o arco": "1 curve or arc",
     "1 trazo de una capa de cotas, cargas, apoyos o textos": "1 stroke on a dimension, load, support or text layer",
     "1 círculo, imagen u otro elemento": "1 circle, image or other element",
-    "Los resultados aparecen tapados: pulsa cada valor para descubrirlo, o desmarca esta casilla para verlos todos.": "Results are covered: click each value to reveal it, or untick this box to see them all."
+    "Resultados ocultos": "Results hidden",
+    "Resultados visibles": "Results shown",
+    "Resuelve a mano primero.": "Solve it by hand first.",
+    "Solución completa.": "Complete solution.",
+    "Pulsa para mostrarlos": "Press to show them",
+    "Pulsa para ocultarlos": "Press to hide them"
   });
   if (typeof module !== 'undefined' && module.exports) module.exports = D.en;
 })(typeof window !== 'undefined' ? window : globalThis);
