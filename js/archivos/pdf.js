@@ -569,7 +569,6 @@
     colocar(en, CW);
     // datos
     colocar([{ t: 'tabla', filas: d.datos }], CW);
-    if (d.aclaraciones && d.aclaraciones.length) colocar([{ t: 'p', segs: htmlSegs('<b>' + _t('Aclaraciones docentes') + ':</b> ' + d.aclaraciones.join(' · '), { c: C_MUT }), size: 8 }], CW);
     if (d.pide && d.pide.length) {
       colocar([H(_t('Se pide:'), 11)], CW);
       d.pide.forEach((q, i) => {

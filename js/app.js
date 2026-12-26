@@ -606,9 +606,8 @@
     const h = `<p class="exn"><span class="t">${mod ? _t('Modificación del ejemplo') : _t('Ejemplo')}</span> <b>${S.esc(_t(ej.nombre))}</b>` +
       `${mod ? _t(' <span class="exmod">La estructura se ha cambiado respecto al ejemplo original.</span>') : ''}</p>` +
       (ej.nota ? `<p class="exnota">${S.esc(_t(ej.nota))}</p>` : '') +
-      // exámenes: el enunciado adaptado y, aparte, las aclaraciones docentes
-      (ej.enunciado ? `<p class="exnota exenun"><span class="t">${_t('Enunciado')}</span> ${S.esc(_t(ej.enunciado))}</p>` : '') +
-      (ej.aclaraciones && ej.aclaraciones.length ? `<div class="exacl"><span class="t">${_t('Aclaraciones docentes')}</span><ul>${ej.aclaraciones.map((a) => `<li>${S.esc(_t(a))}</li>`).join('')}</ul></div>` : '');
+      // exámenes: el enunciado adaptado
+      (ej.enunciado ? `<p class="exnota exenun"><span class="t">${_t('Enunciado')}</span> ${S.esc(_t(ej.enunciado))}</p>` : '');
     el.classList.toggle('mod', mod);
     if (el.innerHTML !== h) el.innerHTML = h;
     el.hidden = false;
@@ -1071,7 +1070,6 @@
     return {
       estado: e, sel, nombre, titulo,
       enunciado: igual && ej && ej.enunciado ? S.esc(_t(ej.enunciado)) : null,
-      aclaraciones: igual && ej && ej.aclaraciones ? ej.aclaraciones.map((a) => S.esc(_t(a))) : null,
       datos, pide,
       resultados: r.valido ? r : null,
       leyenda: _t('Verde: tracción (+) · naranja rojizo: compresión (−) · gris a trazos: barra nula. Valores en kN.'),

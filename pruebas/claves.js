@@ -3,7 +3,7 @@
    Reúne, sin ejecutar la aplicación, todas las claves de traducción:
      · las llamadas _t('…') de los archivos js (también _t([...])[k]);
      · los textos de los ejemplos y exámenes (grupo, nombre, nota,
-       enunciado, aclaraciones);
+       enunciado);
      · los textos fijos de index.html: elementos con data-t (su HTML),
        textos sueltos, atributos title, aria-label, placeholder y alt,
        data-txt de los botones y el título de la página.
@@ -123,7 +123,7 @@ function claves() {
   clavesHtml(fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8'), salida);
   const EJ = require(path.join(RAIZ, 'datos', 'ejemplos.js'));
   EJ.forEach((e) => {
-    [e.grupo, e.nombre, e.nota, e.enunciado, ...(e.aclaraciones || [])].forEach((s) => { if (s) salida.set(s, 'datos/ejemplos.js'); });
+    [e.grupo, e.nombre, e.nota, e.enunciado].forEach((s) => { if (s) salida.set(s, 'datos/ejemplos.js'); });
   });
   salida.set('Idioma', 'js/i18n.js');
   return salida;

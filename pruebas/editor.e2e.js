@@ -58,6 +58,11 @@ const fallos = [];
     if (await p.getAttribute(`[data-herr="${h}"]`, 'aria-pressed') !== 'true') await p.click(`[data-herr="${h}"]`);
     await fotograma();
   };
+  // recuadro «Resultados ocultos / visibles» que hay sobre el dibujo (es un botón, no una casilla)
+  const ocultos = async () => (await p.getAttribute('#ocultar1', 'aria-pressed')) === 'false';
+  const ponerOcultos = async (v) => { if (await ocultos() !== v) await p.click('#ocultar1'); assert.strictEqual(await ocultos(), v); };
+  // los tres controles: el recuadro y las casillas de los apartados 2 y 3
+  const controles = async () => [await ocultos(), await p.isChecked('#ocultar'), await p.isChecked('#ocultar3')];
   const vaciar = async () => { await p.click('#clr'); await fotograma(); };
   // DESDE=texto: salta las pruebas anteriores a la primera cuyo nombre lo contiene (para depurar)
   let saltar = !!process.env.DESDE;
@@ -76,16 +81,21 @@ const fallos = [];
     assert.match(await p.textContent('#recuento'), /n = 3 nudos.*b = 3 barras.*r = 3 reacciones/s);
   });
 
-  await prueba('«Ocultar resultados» activado al abrir, destacado y justo debajo del selector de ejemplos', async () => {
-    assert.ok(await p.isChecked('#ocultar1') && await p.isChecked('#ocultar') && await p.isChecked('#ocultar3'));
+  await prueba('«Resultados ocultos» activado al abrir, destacado y justo encima del dibujo', async () => {
+    assert.deepStrictEqual(await controles(), [true, true, true]);
     assert.ok(await p.evaluate(() => document.body.classList.contains('hideres')));
-    const sel = await p.locator('#ejemplo').boundingBox(), caja = await p.locator('#ocbox').boundingBox(), ms = await p.locator('#mssave').boundingBox();
-    assert.ok(caja.y > sel.y + sel.height - 1 && caja.y < ms.y, 'entre el selector y los botones de guardar');
-    assert.ok(caja.width > 900, 'a todo el ancho: ' + caja.width);
-    assert.ok(await p.locator('#ocbox .och').isVisible(), 'con la explicación');
-    await p.uncheck('#ocultar1'); await fotograma();
-    assert.ok(!(await p.locator('#ocbox .och').isVisible()));
-    assert.ok(!(await p.isChecked('#ocultar3')));
+    const caja = await p.locator('#ocultar1').boundingBox(), dib = await p.locator('#sv').boundingBox();
+    assert.ok(caja.y + caja.height <= dib.y && caja.x >= dib.x - 1 && caja.x + caja.width <= dib.x + dib.width + 1, 'encima del dibujo, sin salirse de su ancho');
+    assert.ok(caja.width >= 400, 'destacado: ' + caja.width);
+    const borde = () => p.$eval('#ocultar1', (x) => getComputedStyle(x).borderTopColor);
+    const texto = async () => (await p.innerText('#ocultar1')).replace(/\s+/g, ' ').trim();
+    const color = await borde();
+    assert.strictEqual(await texto(), 'Resultados ocultos Resuelve a mano primero. Pulsa para mostrarlos');
+    await ponerOcultos(false); await fotograma();
+    assert.strictEqual(await texto(), 'Resultados visibles Solución completa. Pulsa para ocultarlos');
+    assert.notStrictEqual(await borde(), color, 'cambia de color al mostrar los resultados');
+    assert.ok(!(await p.evaluate(() => document.body.classList.contains('hideres'))));
+    assert.deepStrictEqual(await controles(), [false, false, false]);
   });
 
   await prueba('añadir nudos con la herramienta Nudo (imán a la rejilla)', async () => {
@@ -429,7 +439,7 @@ const fallos = [];
       assert.ok(r, 'ejemplo ' + i + ' dentro del dibujo');
     }
     // los exámenes dejan «Ocultar resultados» activado: se quita para las pruebas siguientes
-    if (await p.isChecked('#ocultar1')) { await p.uncheck('#ocultar1'); await fotograma(); }
+    if (await ocultos()) { await ponerOcultos(false); await fotograma(); }
   });
 
   await prueba('Vaciar se puede deshacer', async () => {
@@ -1831,9 +1841,9 @@ const fallos = [];
     assert.match(await p.textContent('#exinfo'), /Celosía Warren/);
   });
 
-  await prueba('ocultar junto al selector: se activa antes de cargar y los tres controles van sincronizados', async () => {
-    await p.check('#ocultar1'); await fotograma();
-    assert.deepStrictEqual(await p.$$eval('.ocultar-chk', (l) => l.map((c) => c.checked)), [true, true, true]);
+  await prueba('ocultar sobre el dibujo: se activa antes de cargar y los tres controles van sincronizados', async () => {
+    await ponerOcultos(true); await fotograma();
+    assert.deepStrictEqual(await controles(), [true, true, true]);
     await cargar(4);
     assert.ok(await p.evaluate(() => document.body.classList.contains('hideres')), 'sigue activo al cargar');
     const tapados = await p.$$eval('#res .rv', (l) => l.length && l.every((x) => /blur/.test(getComputedStyle(x).filter)));
@@ -1841,27 +1851,27 @@ const fallos = [];
     await p.locator('#res .rv').first().click(); await fotograma();
     assert.strictEqual(await p.$$eval('#res .rv.shown', (l) => l.length), 1, 'se descubre uno a uno');
     await p.uncheck('#ocultar3'); await fotograma();
-    assert.deepStrictEqual(await p.$$eval('.ocultar-chk', (l) => l.map((c) => c.checked)), [false, false, false]);
+    assert.deepStrictEqual(await controles(), [false, false, false]);
     await cargar(3);
   });
 
   // ---------- Exámenes reales ----------
-  await prueba('exámenes: grupo propio, se abren con los resultados ocultos y el enunciado separado de las aclaraciones', async () => {
+  await prueba('exámenes: grupo propio, se abren con los resultados ocultos, con su enunciado y sin aclaraciones docentes', async () => {
     const ex = await p.$$eval('#ejemplo optgroup', (l) => l.filter((g) => g.label === 'Exámenes').map((g) => [...g.querySelectorAll('option')].map((o) => [o.value, o.textContent])));
     assert.strictEqual(ex.length, 1);
     assert.deepStrictEqual(ex[0].map((x) => x[1]), ['Examen de 1988', 'Examen de 1990', 'Examen de 2000', 'Examen de 2015', 'Examen de 2025']);
     assert.ok(await p.$$eval('#ejemplo option', (l) => l.some((o) => /examen de 2002/.test(o.textContent))), 'el de 2002 sigue en su grupo');
     const esperado = { 1988: [5, 6], 1990: [9, 15], 2000: [7, 11], 2015: [11, 19], 2025: [11, 19] };
     for (const [v, nombre] of ex[0]) {
-      assert.ok(!(await p.isChecked('#ocultar1')));
+      assert.ok(!(await ocultos()));
       await cargar(Number(v));
       const y = nombre.slice(-4);
-      assert.ok(await p.isChecked('#ocultar1'), y + ': resultados ocultos al abrir');
+      assert.ok(await ocultos(), y + ': resultados ocultos al abrir');
       const e = await estado();
       assert.deepStrictEqual([e.nudos.length, e.barras.length], esperado[y], y);
       assert.ok(await p.evaluate(() => EA.Calculo.calcular(EA.app.doc.estado).valido), y + ' válido');
       assert.match(await p.textContent('#exinfo .exenun'), /^Enunciado /);
-      assert.ok((await p.$$eval('#exinfo .exacl li', (l) => l.length)) >= 2, y + ': aclaraciones aparte');
+      assert.doesNotMatch(await p.textContent('#exinfo'), /aclaraciones/i, y + ': sin aclaraciones docentes');
       const tapados = await p.$$eval('#res .rv', (l) => l.length && l.every((x) => /blur/.test(getComputedStyle(x).filter)));
       assert.ok(tapados, y + ': valores tapados');
       if (y === '2025') {
@@ -1869,13 +1879,13 @@ const fallos = [];
         await p.screenshot({ path: path.join(__dirname, 'capturas', 'examen-2025.png') });
       }
       if (y === '2015') assert.match(await p.textContent('#exinfo .exenun'), /GI, GF y DF exclusivamente por el método de las secciones/);
-      await p.uncheck('#ocultar1'); await fotograma();
+      await ponerOcultos(false); await fotograma();
     }
     // la carga de un examen se puede deshacer (no borra sin remedio el trabajo anterior)
     await cargar(3);
     const antes = JSON.stringify(await estado());
     await cargar(Number(ex[0][0][0]));
-    await p.uncheck('#ocultar1'); await fotograma();
+    await ponerOcultos(false); await fotograma();
     await p.click('#undo'); await fotograma();
     assert.strictEqual(JSON.stringify(await estado()), antes, 'deshacer recupera la estructura anterior');
   });

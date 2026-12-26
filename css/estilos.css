@@ -695,12 +695,9 @@ svg text.aviso-union { fill: var(--bad); font-weight: 500; }
 .exinfo.mod { border-color: var(--warn); }
 .exinfo .exmod { color: var(--warn); font-size: 14px; margin-left: 6px; }
 
-/* ===== Exámenes: enunciado adaptado y aclaraciones docentes, aparte ===== */
+/* ===== Exámenes: enunciado adaptado ===== */
 .exinfo .exenun { color: var(--ink); }
-.exinfo .exenun .t, .exinfo .exacl .t { font-weight: 600; margin-right: 4px; }
-.exinfo .exacl { margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--line); color: var(--mut); font-size: 14px; }
-.exinfo .exacl ul { margin: 2px 0 0; padding-left: 18px; }
-.exinfo .exacl li { margin: 2px 0; }
+.exinfo .exenun .t { font-weight: 600; margin-right: 4px; }
 
 /* Selector de idioma (como en la aplicación de inercias) */
 .hd .wrap { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }

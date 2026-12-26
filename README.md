@@ -30,7 +30,7 @@ Es una web estática: no necesita instalación ni conexión a ningún servidor p
   - ecuaciones de momentos (Ritter) o de proyección, con croquis acotados y comprobación.
 - **Resultados:** barras a tracción, a compresión y nulas, con colores, valores y un grosor proporcional al axil. La tabla de axiles está sincronizada con el dibujo.
 - **Ocultar resultados para resolver primero a mano:** viene activado al abrir. Cada valor se descubre al pulsarlo.
-- **Ejemplos y exámenes:** ejemplos sencillos, cerchas y estructuras compuestas. También cinco exámenes reales (1988, 1990, 2000, 2015 y 2025), con su enunciado y aclaraciones docentes.
+- **Ejemplos y exámenes:** ejemplos sencillos, cerchas y estructuras compuestas. También cinco exámenes reales (1988, 1990, 2000, 2015 y 2025), con su enunciado.
 - **La teoría en una página:** ocho bloques de consulta rápida con croquis.
 - **Guardar, exportar e importar:**
   - «Guardar» deja la estructura en «Mis estructuras» de este navegador.

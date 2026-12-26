@@ -30,7 +30,7 @@ It is a static website: it needs no installation and no server of its own. It wo
   - moment (Ritter) or projection equations, with dimensioned sketches and a check.
 - **Results:** members in tension, in compression and zero-force members, with colours, values and a thickness proportional to the axial force. The table of axial forces is linked to the drawing.
 - **Hide results to solve by hand first:** on when the app opens. Each value is revealed by clicking it.
-- **Examples and exams:** simple examples, trusses and compound structures. Also five real exams (1988, 1990, 2000, 2015 and 2025), with their statement and teaching notes.
+- **Examples and exams:** simple examples, trusses and compound structures. Also five real exams (1988, 1990, 2000, 2015 and 2025), with their statement.
 - **Theory on one page:** eight quick-reference blocks with sketches.
 - **Save, export and import:**
   - “Save” keeps the structure in “My structures” in this browser.

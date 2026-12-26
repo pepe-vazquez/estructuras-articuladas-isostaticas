@@ -30,7 +30,7 @@ Aplicación web interactiva para definir estruturas articuladas planas isostáti
   - ecuacións de momentos (Ritter) ou de proxección, con croquis acoutados e comprobación.
 - **Resultados:** barras a tracción, a compresión e nulas, con cores, valores e un grosor proporcional ao axial. A táboa de axiais está sincronizada co debuxo.
 - **Ocultar resultados para resolver primeiro a man:** vén activado ao abrir. Cada valor descóbrese ao premelo.
-- **Exemplos e exames:** exemplos sinxelos, cerchas e estruturas compostas. Tamén cinco exames reais (1988, 1990, 2000, 2015 e 2025), co seu enunciado e aclaracións docentes.
+- **Exemplos e exames:** exemplos sinxelos, cerchas e estruturas compostas. Tamén cinco exames reais (1988, 1990, 2000, 2015 e 2025), co seu enunciado.
 - **A teoría nunha páxina:** oito bloques de consulta rápida con croquis.
 - **Gardar, exportar e importar:**
   - «Gardar» deixa a estrutura en «As miñas estruturas» deste navegador.
