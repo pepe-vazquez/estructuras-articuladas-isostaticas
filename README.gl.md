@@ -112,7 +112,7 @@ node pruebas/editor.e2e.js <ruta a playwright> <ruta a Chrome>
 
 - **Autor:** Pepe Vázquez-Rodríguez, doutor arquitecto, integrado no Grupo de innovación educativa Deseño de Estruturas Arquitectónicas. Profesor titular da área de Estruturas Arquitectónicas da Escola Técnica Superior de Arquitectura, Universidade da Coruña.
 - A aplicación desenvolveuse con Claude (Anthropic) como principal desenvolvedor e ChatGPT como supervisor do traballo.
-- O método dos nós adaptouse da aplicación «Diagramas de esfuerzos en estructuras isostáticas planas», do mesmo autor. Copiouse e adaptouse sen crear ningunha dependencia entre as dúas aplicacións.
+- O método dos nós adaptouse da aplicación «Vigas e pórticos isostáticos planos», do mesmo autor. Copiouse e adaptouse sen crear ningunha dependencia entre as dúas aplicacións.
 
 ## Licenza
 

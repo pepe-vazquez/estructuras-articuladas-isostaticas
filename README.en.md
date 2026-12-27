@@ -112,7 +112,7 @@ node pruebas/editor.e2e.js <path to playwright> <path to Chrome>
 
 - **Author:** Pepe Vázquez-Rodríguez, PhD architect, member of the educational innovation group Design of Architectural Structures. Associate Professor (Profesor titular) in Architectural Structures at the School of Architecture, Universidade da Coruña.
 - The app was developed with Claude (Anthropic) as lead developer and ChatGPT as supervisor of the work.
-- The method of joints was adapted from the app “Diagramas de esfuerzos en estructuras isostáticas planas”, by the same author. It was copied and adapted without creating any dependency between the two apps.
+- The method of joints was adapted from the app “Plane statically determinate beams and frames”, by the same author. It was copied and adapted without creating any dependency between the two apps.
 
 ## Licence
 

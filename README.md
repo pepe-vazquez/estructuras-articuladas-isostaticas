@@ -112,7 +112,7 @@ node pruebas/editor.e2e.js <ruta a playwright> <ruta a Chrome>
 
 - **Autor:** Pepe Vázquez-Rodríguez, doctor arquitecto, integrado en el Grupo de innovación educativa Diseño de Estructuras Arquitectónicas. Profesor titular del área de Estructuras Arquitectónicas de la Escuela Técnica Superior de Arquitectura, Universidade da Coruña.
 - La aplicación se ha desarrollado con Claude (Anthropic) como principal desarrollador y ChatGPT como supervisor del trabajo.
-- El método de los nudos se adaptó de la aplicación «Diagramas de esfuerzos en estructuras isostáticas planas», del mismo autor. Se copió y adaptó sin crear ninguna dependencia entre las dos aplicaciones.
+- El método de los nudos se adaptó de la aplicación «Vigas y pórticos isostáticos planos», del mismo autor. Se copió y adaptó sin crear ninguna dependencia entre las dos aplicaciones.
 
 ## Licencia
 

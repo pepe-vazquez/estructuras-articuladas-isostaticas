@@ -118,7 +118,7 @@ prueba('los pasos del método de los nudos y de las secciones cambian de idioma;
 });
 
 prueba('criterios comunes: «subestructura», no «parte»; «no genera momento», no «no da momento»; carga en verde azulado', () => {
-  const malas = (d, re) => Object.entries(d).flat().filter((x) => typeof x === 'string' && re.test(x) && !/la parte en dos|parte de arriba/.test(x));
+  const malas = (d, re) => Object.entries(d).flat().filter((x) => typeof x === 'string' && re.test(x.replace(/[Ff]orma parte d/g, '')) && !/la parte en dos|parte de arriba/.test(x));
   const dic = (l) => fs.readFileSync(path.join(__dirname, '..', 'js/idiomas', l + '.js'), 'utf8').split('\n');
   assert.deepStrictEqual(malas(dic('gl'), /(^|[^\wá-ú])[Pp]artes?([^\wá-ú]|$)|dan? momento|dá momento/), []);
   assert.deepStrictEqual(malas(dic('en').filter((l) => /subestructura|momento/.test(l)), /\b(the|this|that|one|each|other|two|three) parts?\b|gives? no moment/i), []);
